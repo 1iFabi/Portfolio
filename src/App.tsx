@@ -7,6 +7,7 @@ import { content } from './content'
 import { Browser } from './screens/Browser'
 import { MainMenu } from './screens/MainMenu'
 import { SaveDetail } from './screens/SaveDetail'
+import { Settings } from './screens/Settings'
 import { initialState, reduce, type Dir } from './state'
 import { hasWebGL, prefersReducedMotion } from './webgl'
 
@@ -64,6 +65,7 @@ function Console() {
         )}
         {screen.name === 'menu' && <MainMenu focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'browser' && <Browser card={screen.card} focus={screen.focus} dispatch={dispatch} />}
+        {screen.name === 'settings' && <Settings focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'save' && (
           <SaveDetail save={findSave(screen.card, screen.saveId)} onBack={() => dispatch({ type: 'back' })} />
         )}

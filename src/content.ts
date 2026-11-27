@@ -172,6 +172,9 @@ export const content = {
     unmute: L('Enable sound', 'Activar sonido'),
     skip: L('Press any key to skip', 'Presiona cualquier tecla para saltar'),
     version: L('Version', 'Versión'),
+    owner: L('Owner', 'Usuario'),
+    school: L('University', 'Universidad'),
+    place: L('Location', 'Ubicación'),
     coffee: L(
       'You found a hidden latte. +1 energy for the next sprint.',
       'Encontraste un latte escondido. +1 de energía para el próximo sprint.',

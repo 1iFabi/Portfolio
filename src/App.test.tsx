@@ -45,3 +45,14 @@ test('explorador: Enter abre la partida y Escape vuelve con el mismo foco', () =
   fireEvent.keyDown(window, { key: 'Escape' })
   expect(screen.getByRole('button', { name: /Kine Carrasco/ })).toHaveAttribute('aria-current', 'true')
 })
+
+test('configuración: flecha abajo + Enter cambia el idioma a español', () => {
+  localStorage.setItem('bootSeen', '1')
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: /press start/i }))
+  fireEvent.keyDown(window, { key: 'ArrowDown' })
+  fireEvent.keyDown(window, { key: 'Enter' })
+  fireEvent.keyDown(window, { key: 'ArrowDown' })
+  fireEvent.keyDown(window, { key: 'Enter' })
+  expect(screen.getByRole('heading', { name: 'Idioma del sistema' })).toBeInTheDocument()
+})
