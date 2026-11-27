@@ -58,6 +58,12 @@ test('browser select → save; back desde save → browser con el mismo foco; ba
   expect(reduce({ name: 'browser', card: 1, focus: 1 }, { type: 'back' })).toEqual({ name: 'menu', focus: 0 })
 })
 
+test('focus fija el foco dentro del rango (para clics)', () => {
+  expect(reduce({ name: 'menu', focus: 0 }, { type: 'focus', index: 1 })).toEqual({ name: 'menu', focus: 1 })
+  expect(reduce({ name: 'browser', card: 0, focus: 0 }, { type: 'focus', index: 9 })).toEqual({ name: 'browser', card: 0, focus: 1 })
+  expect(reduce({ name: 'settings', focus: 0 }, { type: 'focus', index: 1 })).toEqual({ name: 'settings', focus: 1 })
+})
+
 test('settings: up/down dentro de SETTINGS_ITEMS y back → menu con foco en settings', () => {
   expect(reduce({ name: 'settings', focus: SETTINGS_ITEMS - 1 }, { type: 'move', dir: 'down' })).toEqual({ name: 'settings', focus: SETTINGS_ITEMS - 1 })
   expect(reduce({ name: 'settings', focus: 0 }, { type: 'move', dir: 'down' })).toEqual({ name: 'settings', focus: 1 })

@@ -15,6 +15,7 @@ export type Action =
   | { type: 'start' }
   | { type: 'bootDone' }
   | { type: 'move'; dir: Dir }
+  | { type: 'focus'; index: number }
   | { type: 'select' }
   | { type: 'back' }
 
@@ -40,6 +41,7 @@ export function reduce(s: Screen, a: Action): Screen {
       return { name: 'menu', focus: 0 }
 
     case 'menu':
+      if (a.type === 'focus') return { name: 'menu', focus: clamp(a.index, 1) as 0 | 1 }
       if (a.type === 'move') return { name: 'menu', focus: clamp(s.focus + step(a.dir), 1) as 0 | 1 }
       if (a.type === 'select') return s.focus === 0 ? { name: 'browser', card: 0, focus: 0 } : { name: 'settings', focus: 0 }
       return s
@@ -50,6 +52,7 @@ export function reduce(s: Screen, a: Action): Screen {
         const card = clamp(s.card + step(a.dir), 1) as 0 | 1
         return card === s.card ? s : { name: 'browser', card, focus: 0 }
       }
+      if (a.type === 'focus') return { ...s, focus: clamp(a.index, saves.length - 1) }
       if (a.type === 'move') return { ...s, focus: clamp(s.focus + step(a.dir), saves.length - 1) }
       if (a.type === 'select') return { name: 'save', card: s.card, saveId: saves[s.focus].id }
       if (a.type === 'back') return { name: 'menu', focus: 0 }
@@ -65,6 +68,7 @@ export function reduce(s: Screen, a: Action): Screen {
       }
 
     case 'settings':
+      if (a.type === 'focus') return { name: 'settings', focus: clamp(a.index, SETTINGS_ITEMS - 1) }
       if (a.type === 'move') return { name: 'settings', focus: clamp(s.focus + step(a.dir), SETTINGS_ITEMS - 1) }
       if (a.type === 'back') return { name: 'menu', focus: 1 }
       return s

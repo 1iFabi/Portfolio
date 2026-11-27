@@ -58,3 +58,44 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .start-label, .stage { animation: none; }
 }
+
+.hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: clamp(1rem, 3vw, 2.2rem);
+  pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
+.hud-name { margin: 0; font-size: clamp(1.1rem, 2.4vw, 1.7rem); font-weight: 300; letter-spacing: 0.08em; }
+.hud-role { margin: 0.3rem 0 0; font-size: 0.85rem; color: rgb(200 216 255 / 0.7); }
+
+.hud-mute, .menu-option, .back-button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgb(143 184 255 / 0.3);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+.hud-mute { font-size: 0.75rem; }
+
+.main-menu {
+  position: absolute;
+  inset: auto 0 18%;
+  display: flex;
+  justify-content: center;
+  gap: clamp(4rem, 22vw, 18rem);
+}
+.menu-option {
+  border: 0;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  letter-spacing: 0.12em;
+  color: rgb(200 216 255 / 0.55);
+  transition: color 0.3s, text-shadow 0.3s;
+}
+.menu-option[aria-current='true'] { color: #fff; text-shadow: 0 0 14px var(--glow); }
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }

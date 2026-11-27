@@ -3,10 +3,13 @@ import { playBootSound } from './audio/bootSound'
 import { LanguageProvider } from './i18n'
 import { BootIntro } from './screens/BootIntro'
 import { StartScreen } from './screens/StartScreen'
-import { initialState, reduce } from './state'
+import { MainMenu } from './screens/MainMenu'
+import { initialState, reduce, type Dir } from './state'
 import { hasWebGL, prefersReducedMotion } from './webgl'
 
 const Stage = lazy(() => import('./scenes/Stage'))
+
+const KEY_DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
 
 function Console() {
   const [screen, dispatch] = useReducer(reduce, undefined, initialState)
@@ -17,6 +20,23 @@ function Console() {
   useEffect(() => {
     if (screen.name === 'boot' && !webgl) dispatch({ type: 'bootDone' })
   }, [screen.name, webgl])
+
+  // Console-style navigation once past the intro.
+  const navigable = screen.name !== 'start' && screen.name !== 'boot'
+  useEffect(() => {
+    if (!navigable) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return
+      const dir = KEY_DIRS[e.key]
+      if (dir) dispatch({ type: 'move', dir })
+      else if (e.key === 'Enter' && !e.repeat) dispatch({ type: 'select' })
+      else if (e.key === 'Escape' || e.key === 'Backspace') dispatch({ type: 'back' })
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigable])
 
   const start = () => {
     playBootSound()
@@ -35,6 +55,7 @@ function Console() {
         {screen.name === 'boot' && webgl && (
           <BootIntro onDone={() => dispatch({ type: 'bootDone' })} durationMs={reduced ? 2500 : 7000} />
         )}
+        {screen.name === 'menu' && <MainMenu focus={screen.focus} dispatch={dispatch} />}
       </div>
     </main>
   )

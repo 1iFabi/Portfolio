@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import type { Points } from 'three'
 import type { Screen } from '../state'
 import { BootScene, CAMERA_HOME } from './BootScene'
+import { MenuScene } from './MenuScene'
 
 function Particles({ count, still }: { count: number; still: boolean }) {
   const ref = useRef<Points>(null)
@@ -53,6 +54,7 @@ export default function Stage({ screen, reducedMotion }: StageProps) {
         <pointLight position={[0, 6, 6]} color="#6aa8ff" intensity={40} />
         <Particles count={particles} still={reducedMotion} />
         {screen.name === 'boot' && <BootScene seconds={reducedMotion ? 2.5 : 7} />}
+        {screen.name === 'menu' && <MenuScene focus={screen.focus} still={reducedMotion} />}
       </Canvas>
     </div>
   )

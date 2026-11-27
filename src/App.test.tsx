@@ -22,3 +22,14 @@ test('con bootSeen, START va directo al menú', () => {
   fireEvent.click(screen.getByRole('button', { name: /press start/i }))
   expect(document.querySelector('[data-screen="menu"]')).toBeInTheDocument()
 })
+
+test('teclado: flecha abajo + Enter en el menú abre la configuración; Escape vuelve', () => {
+  localStorage.setItem('bootSeen', '1')
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: /press start/i }))
+  fireEvent.keyDown(window, { key: 'ArrowDown' })
+  fireEvent.keyDown(window, { key: 'Enter' })
+  expect(document.querySelector('[data-screen="settings"]')).toBeInTheDocument()
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(document.querySelector('[data-screen="menu"]')).toBeInTheDocument()
+})
