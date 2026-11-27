@@ -4,9 +4,9 @@ import { AdditiveBlending, BoxGeometry, EdgesGeometry, type Group, type Sprite }
 import { glowTexture } from './textures'
 
 /** Centre of the burst as a fraction of the screen. */
-export const BURST = { x: 0.36, y: 0.55 }
-const CRYSTALS = 16
-const CUBES = 6
+export const BURST = { x: 0.42, y: 0.5 }
+const CRYSTALS = 18
+const CUBES = 5 // one per option
 const OPEN_AT = 1.4 // s: the vertical bundle starts fanning out
 const OPEN_FOR = 2.6
 
@@ -18,28 +18,25 @@ const rnd = (i: number, k: number) => {
   return x - Math.floor(x)
 }
 
-/** Six-sided glass crystal with a pointed tip; its base sits at the origin and it grows along +y. */
+/** Six-sided glass rod with flat ends; its base sits at the origin and it grows along +y. */
 function Crystal({ len, r, lit }: { len: number; r: number; lit: boolean }) {
   const mat = (
     <meshStandardMaterial
-      color={lit ? '#a8ecff' : '#8a8cf2'}
-      emissive={lit ? '#58cfff' : '#2a2c80'}
-      emissiveIntensity={lit ? 1.3 : 0.4}
-      metalness={0.25}
-      roughness={0.18}
+      color={lit ? '#bdf1ff' : '#6f74ea'}
+      emissive={lit ? '#6fd6ff' : '#2c309e'}
+      emissiveIntensity={lit ? 1.2 : 0.55}
+      metalness={0.1}
+      roughness={0.25}
       flatShading
       transparent
-      opacity={lit ? 0.95 : 0.62}
+      opacity={lit ? 0.95 : 0.7}
+      depthWrite={false}
     />
   )
   return (
     <group>
       <mesh position={[0, len / 2, 0]}>
         <cylinderGeometry args={[r, r, len, 6]} />
-        {mat}
-      </mesh>
-      <mesh position={[0, len + r * 0.9, 0]}>
-        <coneGeometry args={[r, r * 1.8, 6]} />
         {mat}
       </mesh>
     </group>
@@ -86,9 +83,9 @@ function GlassCube({ size, selected, phase, onClick }: { size: number; selected:
 /**
  * System Configuration backdrop: glass crystals start as a vertical bundle and fan out into a
  * burst around a dark glossy sphere with dots orbiting it; glass cubes fly in on an arc to the left.
- * Clicking a cube goes to the next option.
+ * Clicking a cube opens its option.
  */
-export function SettingsScene({ focus, onCube, still }: { focus: number; onCube: () => void; still: boolean }) {
+export function SettingsScene({ focus, onCube, still }: { focus: number; onCube: (i: number) => void; still: boolean }) {
   const { width, height: h } = useThree((s) => s.viewport)
   const born = useRef<number | null>(null)
   const burst = useRef<Group>(null)
@@ -104,8 +101,8 @@ export function SettingsScene({ focus, onCube, still }: { focus: number; onCube:
         return {
           final,
           bundle: (Math.sin(final) >= 0 ? Math.PI / 2 : -Math.PI / 2) + (rnd(i, 2) - 0.5) * 0.35,
-          tilt: (rnd(i, 3) - 0.5) * 0.9,
-          len: h * (0.15 + rnd(i, 4) * 0.17),
+          tilt: (rnd(i, 3) - 0.5) * 0.6,
+          len: h * (0.32 + rnd(i, 4) * 0.3),
           delay: rnd(i, 5) * 0.6,
           lit: i === Math.round(CRYSTALS * 0.75),
         }
@@ -140,7 +137,7 @@ export function SettingsScene({ focus, onCube, still }: { focus: number; onCube:
       // two tilted orbits around the sphere
       const a = t * 1.6 + (i % 3) * ((Math.PI * 2) / 3)
       const ring = i < 3 ? 0.5 : -0.6
-      const r = h * 0.085
+      const r = h * 0.11
       d.position.set(Math.cos(a) * r, Math.sin(a) * r * Math.cos(ring), Math.sin(a) * r * Math.sin(ring) + h * 0.02)
     })
   })
@@ -150,20 +147,20 @@ export function SettingsScene({ focus, onCube, still }: { focus: number; onCube:
       <group ref={burst} rotation={[0.2, 0.9, 0]}>
         {shards.map((s, i) => (
           <group key={i} ref={(g) => void (crystals.current[i] = g)}>
-            <group rotation={[s.tilt, 0, 0]} position={[0, h * 0.07, 0]}>
-              <Crystal len={s.len} r={h * 0.022} lit={s.lit} />
+            <group rotation={[s.tilt, 0, 0]} position={[0, h * 0.1, 0]}>
+              <Crystal len={s.len} r={h * 0.035} lit={s.lit} />
             </group>
           </group>
         ))}
       </group>
 
       <mesh>
-        <sphereGeometry args={[h * 0.07, 32, 24]} />
+        <sphereGeometry args={[h * 0.09, 32, 24]} />
         <meshStandardMaterial color="#0b0b22" metalness={0.9} roughness={0.15} emissive="#0a1450" emissiveIntensity={0.35} />
       </mesh>
       {[0.5, -0.6].map((tilt) => (
         <mesh key={tilt} rotation={[Math.PI / 2 - tilt, 0, 0]}>
-          <torusGeometry args={[h * 0.085, h * 0.0015, 6, 64]} />
+          <torusGeometry args={[h * 0.11, h * 0.0018, 6, 64]} />
           <meshBasicMaterial color="#9fd8ff" transparent opacity={0.35} />
         </mesh>
       ))}
@@ -174,13 +171,13 @@ export function SettingsScene({ focus, onCube, still }: { focus: number; onCube:
       ))}
 
       {Array.from({ length: CUBES }, (_, i) => {
-        // six cubes on the left half of a circle, alternating near/far like the console's arc
-        const a = Math.PI * 0.6 + (i / (CUBES - 1)) * Math.PI * 0.8
-        const r = h * (i % 2 ? 0.24 : 0.36)
+        // five cubes top to bottom on the left of the sphere, zigzagging near/far like the console's arc
+        const a = Math.PI * 0.62 + (i / (CUBES - 1)) * Math.PI * 0.76
+        const r = h * (i % 2 ? 0.42 : 0.24)
         const x = Math.cos(a) * r
         return (
-          <group key={i} ref={(g) => void (cubes.current[i] = g)} userData={{ x }} position={[x, Math.sin(a) * r, 1]} scale={0}>
-            <GlassCube size={h * 0.1} selected={i === focus % CUBES} phase={i * 1.7} onClick={onCube} />
+          <group key={i} ref={(g) => void (cubes.current[i] = g)} userData={{ x }} position={[x, Math.sin(a) * r, h * 0.15]} scale={0}>
+            <GlassCube size={h * 0.085} selected={i === focus} phase={i * 1.7} onClick={() => onCube(i)} />
           </group>
         )
       })}

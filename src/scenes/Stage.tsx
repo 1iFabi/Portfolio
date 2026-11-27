@@ -1,7 +1,7 @@
 import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { useState } from 'react'
-import { SETTINGS_ROWS, type Action, type Screen } from '../state'
+import type { Action, Screen } from '../state'
 import { BootScene, CAMERA_HOME } from './BootScene'
 import { BrowserScene, CardsScene } from './BrowserScene'
 import { SettingsScene } from './SettingsScene'
@@ -35,7 +35,7 @@ export default function Stage({ screen, reducedMotion, dispatch }: StageProps) {
           <SettingsScene
             focus={screen.focus}
             still={reducedMotion}
-            onCube={() => dispatch({ type: 'focus', index: (screen.focus + 1) % SETTINGS_ROWS.length })}
+            onCube={(i) => dispatch({ type: 'focus', index: i })}
           />
         )}
         {screen.name === 'cards' && <CardsScene focus={screen.focus} />}

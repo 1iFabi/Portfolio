@@ -1,9 +1,9 @@
 import { content } from './content'
 
-/** Options of System Configuration, shown one at a time. Language and sound open a choice; the rest show info or open a link. */
-export const SETTINGS_ROWS = ['language', 'sound', 'owner', 'role', 'school', 'skills', 'email', 'github', 'linkedin', 'cv'] as const
+/** The five options of System Configuration (one glass cube each), shown one at a time. Language, sound and contact open a left/right choice. */
+export const SETTINGS_ROWS = ['language', 'sound', 'about', 'skills', 'contact'] as const
 export type SettingsRow = (typeof SETTINGS_ROWS)[number]
-const CHOICE_ROWS: readonly SettingsRow[] = ['language', 'sound']
+const CHOICE_ROWS: readonly SettingsRow[] = ['language', 'sound', 'contact']
 
 export type Screen =
   | { name: 'start' }

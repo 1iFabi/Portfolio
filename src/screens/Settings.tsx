@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isMuted, setMuted } from '../audio/bootSound'
 import { content } from '../content'
 import { useLang } from '../i18n'
-import { SETTINGS_ROWS, type Action } from '../state'
+import { SETTINGS_ROWS, type Action, type SettingsRow } from '../state'
 import { KeyHints } from './ui'
 
 type Dispatch = (a: Action) => void
-type Link = { text: string; href: string; download?: boolean }
-type Row = { label: string; value?: string; link?: Link; choices?: { names: string[]; current: number; pick: (i: number) => void } }
+type Choice = { names: string[]; current: number; pick: (i: number) => void }
+type Row = { label: string; value?: ReactNode; choices?: Choice }
 
 /** Live date and time for the top corners, like the console clock. */
 function useClock(locale: string) {
@@ -22,15 +22,23 @@ function useClock(locale: string) {
   }
 }
 
-/** System Configuration: one option at a time, over the burst of glass bars and cubes the Stage draws. */
+/** System Configuration: one option at a time, over the burst of glass crystals and cubes the Stage draws. */
 export function Settings({ focus, choosing, dispatch }: { focus: number; choosing: boolean; dispatch: Dispatch }) {
   const { t, lang, setLang } = useLang()
   const [muted, setMutedState] = useState(isMuted)
-  const linkRef = useRef<HTMLAnchorElement>(null)
+  const [linkIndex, setLinkIndex] = useState(0)
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const { profile, ui } = content
   const clock = useClock(lang === 'en' ? 'en-US' : 'es-CL')
 
-  const rows: Record<(typeof SETTINGS_ROWS)[number], Row> = {
+  const links = [
+    { text: profile.email, href: `mailto:${profile.email}` },
+    { text: 'GitHub', href: profile.github },
+    { text: 'LinkedIn', href: profile.linkedin },
+    { text: t(ui.cv), href: profile.cvUrl, download: true },
+  ]
+
+  const rows: Record<SettingsRow, Row> = {
     language: {
       label: t(ui.language),
       choices: { names: ['English', 'Español'], current: lang === 'en' ? 0 : 1, pick: (i) => setLang(i === 0 ? 'en' : 'es') },
@@ -46,47 +54,66 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
         },
       },
     },
-    owner: { label: t(ui.owner), value: profile.name },
-    role: { label: t(ui.role), value: t(profile.role) },
-    school: { label: t(ui.school), value: profile.university },
-    skills: { label: t(ui.hardware), value: content.hardware.join(' · ') },
-    email: { label: t(ui.email), link: { text: profile.email, href: `mailto:${profile.email}` } },
-    github: { label: 'GitHub', link: { text: 'github.com/1iFabi', href: profile.github } },
-    linkedin: { label: 'LinkedIn', link: { text: 'linkedin.com/in/fabian-ayala-c', href: profile.linkedin } },
-    cv: { label: 'CV', link: { text: t(ui.cv), href: profile.cvUrl, download: true } },
+    about: {
+      label: t(ui.about),
+      value: (
+        <>
+          <span>{profile.name}</span>
+          <span className="small">{t(profile.role)}</span>
+          <span className="small">{profile.university}</span>
+        </>
+      ),
+    },
+    skills: { label: t(ui.hardware), value: <span className="small">{content.hardware.join(' · ')}</span> },
+    contact: {
+      label: t(ui.contact),
+      value: (
+        <span className="sys-choices sys-links">
+          {links.map((l, i) => (
+            <a
+              key={l.href}
+              ref={(el) => void (linkRefs.current[i] = el)}
+              href={l.href}
+              aria-current={choosing && i === linkIndex ? 'true' : undefined}
+              {...(l.download ? { download: true } : { target: '_blank', rel: 'noreferrer' })}
+            >
+              {l.text}
+            </a>
+          ))}
+        </span>
+      ),
+    },
   }
-  const row = rows[SETTINGS_ROWS[focus]]
+  const key = SETTINGS_ROWS[focus]
+  const row = rows[key]
 
   // Keys that act inside the option (the reducer only tracks which option and whether we are choosing).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (choosing && row.choices && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) row.choices.pick(e.key === 'ArrowLeft' ? 0 : 1)
-      if (!choosing && e.key === 'Enter' && !e.repeat && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement))
-        linkRef.current?.click()
+      if (!choosing) return
+      const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
+      if (key === 'contact') {
+        if (dir) setLinkIndex((i) => Math.max(0, Math.min(links.length - 1, i + dir)))
+        else if (e.key === 'Enter' && !e.repeat) linkRefs.current[linkIndex]?.click()
+      } else if (dir && row.choices) row.choices.pick(dir < 0 ? 0 : 1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const value = row.choices ? (
-    choosing ? (
-      <span className="sys-choices">
-        {row.choices.names.map((n, i) => (
-          <button key={n} type="button" aria-current={i === row.choices!.current ? 'true' : undefined} onClick={() => row.choices!.pick(i)}>
-            {n}
-          </button>
-        ))}
-      </span>
-    ) : (
-      row.choices.names[row.choices.current]
-    )
-  ) : row.link ? (
-    <a ref={linkRef} href={row.link.href} {...(row.link.download ? { download: true } : { target: '_blank', rel: 'noreferrer' })}>
-      {row.link.text}
-    </a>
-  ) : (
-    row.value
-  )
+  const value = row.choices
+    ? choosing
+      ? (
+          <span className="sys-choices">
+            {row.choices.names.map((n, i) => (
+              <button key={n} type="button" aria-current={i === row.choices!.current ? 'true' : undefined} onClick={() => row.choices!.pick(i)}>
+                {n}
+              </button>
+            ))}
+          </span>
+        )
+      : row.choices.names[row.choices.current]
+    : row.value
 
   return (
     <>
@@ -103,7 +130,7 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
             <button type="button" aria-label={t(ui.nextOption)} onClick={() => dispatch({ type: 'move', dir: 'down' })}>▼</button>
           </span>
         </div>
-        <div className={SETTINGS_ROWS[focus] === 'skills' ? 'ps-text sys-option-value small' : 'ps-text sys-option-value'}>{value}</div>
+        <div className="ps-text sys-option-value">{value}</div>
       </div>
       <KeyHints items={['enter', 'back']} dispatch={dispatch} />
     </>

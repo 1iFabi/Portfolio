@@ -223,15 +223,16 @@ button, a { font: inherit; color: inherit; }
 @keyframes sys-dawn { from { filter: brightness(0.12); } }
 [data-screen='settings'] .stage {
   background:
-    radial-gradient(circle at 36% 55%, #0b0a1c 0%, #1d1a3c 14%, transparent 40%),
-    radial-gradient(ellipse at 75% 30%, rgb(150 145 200 / 0.35), transparent 55%),
-    linear-gradient(135deg, #3a3668 0%, #5b5892 50%, #6f6ca6 100%);
+    radial-gradient(circle at 42% 50%, #0c0b1e 0%, #1c1a38 12%, transparent 38%),
+    radial-gradient(ellipse at 80% 25%, rgb(170 165 210 / 0.3), transparent 50%),
+    radial-gradient(ellipse at 20% 85%, rgb(120 115 170 / 0.25), transparent 50%),
+    linear-gradient(135deg, #4a4676 0%, #5f5b8c 50%, #6d699b 100%);
 }
 .sys-date, .sys-time { position: absolute; top: 7%; font-size: clamp(1.2rem, 2.6vw, 2rem); }
 .sys-date { left: 6%; }
 .sys-time { right: 6%; }
 .sys-option {
-  position: absolute; left: 41%; right: 4%; top: 42%;
+  position: absolute; left: 46%; right: 4%; top: 40%; z-index: 1;
   display: grid; justify-items: center; gap: 0.5rem; text-align: center;
 }
 .sys-option .ps-title { font-size: clamp(1.4rem, 3vw, 2.4rem); }
@@ -243,7 +244,11 @@ button, a { font: inherit; color: inherit; }
   color: #d8d8e8; font-size: 1.15rem; text-shadow: 1px 1px 0 #222;
 }
 .sys-option-value { font-size: clamp(1.3rem, 2.8vw, 2.2rem); }
-.sys-option-value.small { font-size: clamp(0.95rem, 1.8vw, 1.35rem); max-width: 34rem; line-height: 1.4; }
+.sys-option-value { display: grid; justify-items: center; gap: 0.2rem; }
+.sys-option-value .small { font-size: clamp(0.95rem, 1.8vw, 1.35rem); max-width: 34rem; line-height: 1.4; }
+.sys-links { flex-wrap: wrap; justify-content: center; font-size: clamp(1rem, 2vw, 1.5rem); }
+.sys-links a { color: #e4e4e4; }
+.sys-links a[aria-current='true'] { color: #8fd3f5; }
 .sys-option-value a { color: inherit; text-decoration: none; }
 .sys-option-value a:hover { text-decoration: underline; }
 .sys-choices { display: inline-flex; gap: 1.2rem; }

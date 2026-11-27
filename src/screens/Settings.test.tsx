@@ -43,28 +43,29 @@ test('eligiendo sonido: → lo apaga y queda guardado', () => {
   expect(localStorage.getItem('muted')).toBe('1')
 })
 
-test('filas de info: nombre y tecnologías', () => {
-  setup('owner')
+test('Perfil: nombre, rol y universidad juntos; Tecnologías', () => {
+  setup('about')
   expect(screen.getByText('Fabián Ayala Castillo')).toBeInTheDocument()
+  expect(screen.getByText("Universidad de O'Higgins")).toBeInTheDocument()
   cleanup()
   setup('skills')
   expect(screen.getByText(/React/)).toBeInTheDocument()
 })
 
-test('contacto: enlaces correctos, CV descargable y Enter abre el enlace; sin teléfono', () => {
-  const { container } = setup('github')
-  const gh = screen.getByRole('link', { name: /github\.com\/1iFabi/ })
-  expect(gh).toHaveAttribute('href', 'https://github.com/1iFabi')
-  const click = vi.spyOn(gh, 'click').mockImplementation(() => {})
-  fireEvent.keyDown(window, { key: 'Enter' })
-  expect(click).toHaveBeenCalled()
+test('Contacto: los cuatro enlaces, CV descargable, sin teléfono; eligiendo, → y Enter abren GitHub', () => {
+  const { container } = setup('contact')
+  expect(screen.getByRole('link', { name: /fabiayala2010@hotmail\.com/ })).toHaveAttribute('href', 'mailto:fabiayala2010@hotmail.com')
+  expect(screen.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/fabian-ayala-c/')
+  expect(screen.getByRole('link', { name: /Résumé/ })).toHaveAttribute('download')
   expect(container.querySelector('a[href^="tel:"]')).toBeNull()
   cleanup()
-  setup('cv')
-  expect(screen.getByRole('link', { name: /Résumé/ })).toHaveAttribute('download')
-  cleanup()
-  setup('email')
-  expect(screen.getByRole('link', { name: /fabiayala2010@hotmail\.com/ })).toHaveAttribute('href', 'mailto:fabiayala2010@hotmail.com')
+  setup('contact', true)
+  const gh = screen.getByRole('link', { name: /GitHub/ })
+  expect(gh).toHaveAttribute('href', 'https://github.com/1iFabi')
+  const click = vi.spyOn(gh, 'click').mockImplementation(() => {})
+  fireEvent.keyDown(window, { key: 'ArrowRight' })
+  fireEvent.keyDown(window, { key: 'Enter' })
+  expect(click).toHaveBeenCalled()
 })
 
 test('VersionScreen: título y filas de versión', () => {

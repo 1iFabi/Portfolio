@@ -70,9 +70,15 @@ test('settings: Enter en Language/Sound abre la elección; Enter o back la cierr
   expect(reduce(choosing, { type: 'back' })).toEqual(lang)
 })
 
-test('settings: Enter en una fila de enlace no cambia el estado (la pantalla abre el enlace)', () => {
-  const gh: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('github'), choosing: false }
-  expect(reduce(gh, { type: 'select' })).toBe(gh)
+test('settings: cinco opciones, como los cinco cubos', () => {
+  expect(SETTINGS_ROWS).toEqual(['language', 'sound', 'about', 'skills', 'contact'])
+})
+
+test('settings: Enter en Perfil no cambia el estado; en Contacto abre la elección de enlace', () => {
+  const about: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('about'), choosing: false }
+  expect(reduce(about, { type: 'select' })).toBe(about)
+  const contact: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('contact'), choosing: false }
+  expect(reduce(contact, { type: 'select' })).toEqual({ ...contact, choosing: true })
 })
 
 test('focus repetido devuelve el mismo objeto (no re-render en cada movimiento del puntero)', () => {
