@@ -56,7 +56,7 @@ function Console() {
     <main className="console" data-screen={screen.name}>
       {webgl && screen.name !== 'start' && (
         <Suspense fallback={null}>
-          <Stage screen={screen} reducedMotion={reduced} />
+          <Stage screen={screen} reducedMotion={reduced} dispatch={dispatch} />
         </Suspense>
       )}
       {/* each new screen fades in from black */}

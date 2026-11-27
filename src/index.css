@@ -218,6 +218,9 @@ button, a { font: inherit; color: inherit; }
 .sys-row dd, .sys-value { margin: 0; color: #f2f2f2; }
 
 /* ---------- System Configuration (one option at a time) ---------- */
+[data-screen='settings'] .stage { animation: sys-dawn 2s ease-out; }
+/* the purple room lights up after a dark start */
+@keyframes sys-dawn { from { filter: brightness(0.12); } }
 [data-screen='settings'] .stage {
   background:
     radial-gradient(circle at 36% 55%, #0b0a1c 0%, #1d1a3c 14%, transparent 40%),
@@ -227,7 +230,6 @@ button, a { font: inherit; color: inherit; }
 .sys-date, .sys-time { position: absolute; top: 7%; font-size: clamp(1.2rem, 2.6vw, 2rem); }
 .sys-date { left: 6%; }
 .sys-time { right: 6%; }
-.sys-burst { position: absolute; left: calc(36% - 3.5rem); top: calc(55% - 3.5rem); }
 .sys-option {
   position: absolute; left: 41%; right: 4%; top: 42%;
   display: grid; justify-items: center; gap: 0.5rem; text-align: center;

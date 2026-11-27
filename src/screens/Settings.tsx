@@ -3,7 +3,7 @@ import { isMuted, setMuted } from '../audio/bootSound'
 import { content } from '../content'
 import { useLang } from '../i18n'
 import { SETTINGS_ROWS, type Action } from '../state'
-import { KeyHints, Orbit } from './ui'
+import { KeyHints } from './ui'
 
 type Dispatch = (a: Action) => void
 type Link = { text: string; href: string; download?: boolean }
@@ -49,7 +49,6 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
     owner: { label: t(ui.owner), value: profile.name },
     role: { label: t(ui.role), value: t(profile.role) },
     school: { label: t(ui.school), value: profile.university },
-    place: { label: t(ui.place), value: profile.location },
     skills: { label: t(ui.hardware), value: content.hardware.join(' · ') },
     email: { label: t(ui.email), link: { text: profile.email, href: `mailto:${profile.email}` } },
     github: { label: 'GitHub', link: { text: 'github.com/1iFabi', href: profile.github } },
@@ -93,9 +92,6 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
     <>
       <p className="ps-text sys-date">{clock.date}</p>
       <p className="ps-text sys-time">{clock.time}</p>
-      <div className="sys-burst">
-        <Orbit />
-      </div>
       <div className="sys-option">
         <h2 className="ps-title">{t(ui.settings)}</h2>
         <div className="sys-option-label">
