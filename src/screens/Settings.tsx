@@ -82,7 +82,7 @@ export function Settings({ page, focus, dispatch }: { page: SettingsPage; focus:
   return (
     <>
       <div className="sys-screen">
-        <Orbit swirlKey={focus} />
+        <Orbit />
         <div className="sys-panel">
           <h2 className="ps-title">{t(TITLES[page])}</h2>
 

@@ -12,7 +12,6 @@ export type Save = {
   links?: { label: Localized; url: string }[]
   icon: 'helix' | 'heart' | 'server' | 'chalk' | 'cup'
   /** Three CSS colours for the save's background gradient. */
-  bg: [string, string, string]
 }
 
 export type Card = { id: 'projects' | 'experience'; slot: string; name: Localized; saves: Save[] }
@@ -50,7 +49,6 @@ const cards: Card[] = [
         trophy: L('Trophy unlocked: ANID IDeA I+D 2026 winner', 'Trofeo desbloqueado: Ganador ANID IDeA I+D 2026'),
         tech: ['React', 'Vite', 'Django', 'Python', 'TypeScript'],
         icon: 'helix',
-        bg: ['#1fa38a', '#2b5fd9', '#9a3fd1'],
       },
       {
         id: 'kine',
@@ -66,7 +64,6 @@ const cards: Card[] = [
         ],
         tech: ['React', 'Vite', 'Tailwind CSS', 'Spline'],
         icon: 'heart',
-        bg: ['#e0457b', '#f08a3c', '#f2d14b'],
       },
     ],
   },
@@ -96,7 +93,6 @@ const cards: Card[] = [
         ],
         tech: ['Python', 'Bash', 'PowerShell', 'SQL', 'Excel'],
         icon: 'server',
-        bg: ['#2c3e8f', '#2aa3c9', '#7be0c3'],
       },
       {
         id: 'teaching',
@@ -115,7 +111,6 @@ const cards: Card[] = [
         ],
         tech: ['MIPS', 'SQL'],
         icon: 'chalk',
-        bg: ['#2f7d4f', '#c9b23a', '#e0702f'],
       },
       {
         id: 'starbucks',
@@ -134,7 +129,6 @@ const cards: Card[] = [
         ],
         tech: [],
         icon: 'cup',
-        bg: ['#d93b2b', '#d6358f', '#8f3fd6'],
       },
     ],
   },

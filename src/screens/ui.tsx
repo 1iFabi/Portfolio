@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { content } from '../content'
 import { useLang } from '../i18n'
 import type { Action } from '../state'
@@ -6,28 +6,16 @@ import type { Action } from '../state'
 const DOTS = 9
 const ENTRY_COLORS = ['#9fd4ff', '#a6ffcf', '#ffe9a6', '#c8b6ff', '#ffffff']
 
-/**
- * Ring of glowing dots. On mount the dots fly in from scattered, coloured
- * positions; every time `swirlKey` changes the ring whips round like a comet.
- */
-export function Orbit({ swirlKey }: { swirlKey?: number }) {
-  const [swirl, setSwirl] = useState(false)
-  const first = useRef(true)
-  useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
-    setSwirl(true)
-    const t = setTimeout(() => setSwirl(false), 650)
-    return () => clearTimeout(t)
-  }, [swirlKey])
+let entered = false
 
+/** Ring of glowing dots spinning at a steady pace. The first time, the dots fly in from scattered colours. */
+export function Orbit() {
+  const entering = !entered
+  entered = true
   return (
-    <div className={swirl ? 'orbit swirl' : 'orbit'} aria-hidden="true">
+    <div className={entering ? 'orbit entering' : 'orbit'} aria-hidden="true">
       <div className="orbit-ring" />
-      <div className="orbit-swirl">
-        <div className="orbit-spin">
+      <div className="orbit-spin">
           {Array.from({ length: DOTS }, (_, i) => {
             // deterministic scatter so the entry looks the same every time
             const dx = Math.sin(i * 2.4) * 9
@@ -46,7 +34,6 @@ export function Orbit({ swirlKey }: { swirlKey?: number }) {
               </span>
             )
           })}
-        </div>
       </div>
     </div>
   )

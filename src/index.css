@@ -1,7 +1,8 @@
 :root {
   color-scheme: dark;
-  font-family: 'M PLUS Rounded 1c', 'Segoe UI', system-ui, sans-serif;
-  font-weight: 500;
+  /* bold grotesque like the console's system font */
+  font-family: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif;
+  font-weight: 700;
   background: #000;
   color: #f2f2f2;
   --cyan: #6cc6ee;
@@ -13,6 +14,14 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; }
 button, a { font: inherit; color: inherit; }
 
 .console { position: relative; height: 100%; }
+/* old CRT look: scanlines + dark edges, over everything, never clickable */
+.console::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 10;
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.45) 100%);
+}
+.overlay { filter: blur(0.35px); }
 
 /* ---------- backdrop behind the 3D canvas ---------- */
 .stage {
@@ -25,8 +34,14 @@ button, a { font: inherit; color: inherit; }
 [data-screen='browser'] .stage {
   background: linear-gradient(135deg, #c2c1bc 0%, #92908a 45%, #4d4a43 100%);
 }
+/* four-corner rainbow: red, magenta, yellow, cyan meeting in a warm pink */
 [data-screen='save'] .stage {
-  background: linear-gradient(135deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+  background:
+    radial-gradient(circle at 0 0, #d8202a, transparent 60%),
+    radial-gradient(circle at 100% 0, #d22fc9, transparent 60%),
+    radial-gradient(circle at 0 100%, #d9d21c, transparent 60%),
+    radial-gradient(circle at 100% 100%, #16b6e0, transparent 60%),
+    #d9776f;
 }
 @keyframes fade-in { from { opacity: 0; } }
 
@@ -40,14 +55,16 @@ button, a { font: inherit; color: inherit; }
   font-weight: 700;
   font-size: clamp(1.3rem, 2.6vw, 2.1rem);
   color: var(--yellow);
-  text-shadow: -1px -1px 0 #fff9cf, 1px 1px 0 #4a4310, 2px 2px 4px rgb(0 0 0 / 0.55);
+  -webkit-text-stroke: 2px rgb(30 30 30 / 0.85); paint-order: stroke fill;
+  text-shadow: -1px -1px 0 rgb(255 255 255 / 0.55), 2px 2px 2px rgb(0 0 0 / 0.6);
 }
 .ps-text {
   margin: 0;
   font-weight: 700;
   font-size: clamp(1.1rem, 2.2vw, 1.8rem);
-  color: #f4f4f4;
-  text-shadow: -1px -1px 0 #9a9a9a, 1px 1px 0 #1d1d1d, 2px 2px 4px rgb(0 0 0 / 0.55);
+  color: #e4e4e4;
+  -webkit-text-stroke: 2px rgb(30 30 30 / 0.85); paint-order: stroke fill;
+  text-shadow: -1px -1px 0 rgb(255 255 255 / 0.55), 2px 2px 2px rgb(0 0 0 / 0.6);
 }
 .ps-text.ps-sub { font-size: clamp(0.85rem, 1.6vw, 1.3rem); }
 
@@ -94,9 +111,7 @@ button, a { font: inherit; color: inherit; }
   position: absolute; inset: 0.9rem; border-radius: 50%;
   box-shadow: 0 0 26px rgb(60 120 255 / 0.22), inset 0 0 20px rgb(60 120 255 / 0.18);
 }
-.orbit-swirl, .orbit-spin { position: absolute; inset: 0; }
-.orbit-spin { animation: orbit 2.6s linear infinite; }
-.orbit.swirl .orbit-swirl { animation: swirl 0.65s ease-in-out; }
+.orbit-spin { position: absolute; inset: 0; animation: orbit 1.8s linear infinite; }
 .orbit-slot { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .orbit-dot {
   position: absolute; left: -0.3rem; top: -0.3rem;
@@ -105,13 +120,9 @@ button, a { font: inherit; color: inherit; }
   opacity: var(--o);
   transform: translateY(-2.6rem);
   box-shadow: 0 0 6px #b5ddff, 0 0 14px #4a90ff, 0 0 26px #2f6bff;
-  animation: dot-in 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay) backwards;
 }
+.orbit.entering .orbit-dot { animation: dot-in 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay) backwards; }
 @keyframes orbit { to { transform: rotate(360deg); } }
-@keyframes swirl {
-  50% { transform: rotate(200deg) scale(0.7, 1.4); filter: blur(1.5px); }
-  100% { transform: rotate(360deg); }
-}
 @keyframes dot-in {
   from {
     transform: translate(var(--dx), var(--dy));
@@ -159,10 +170,8 @@ button, a { font: inherit; color: inherit; }
 .key-enter { color: #a6b0ff; background: rgb(166 176 255 / 0.18); }
 .key-back { color: #ff9eae; background: rgb(255 158 174 / 0.18); }
 .key-options { color: #86e3b6; background: rgb(134 227 182 / 0.18); }
-.grey-screen .key-hint, .save-screen .key-hint {
-  font-weight: 700;
-  text-shadow: -1px -1px 0 #9a9a9a, 1px 1px 0 #1d1d1d;
-}
+.grey-screen .key-hint, .save-screen .key-hint { color: #e4e4e4; -webkit-text-stroke: 2px rgb(30 30 30 / 0.85); paint-order: stroke fill;
+  text-shadow: -1px -1px 0 rgb(255 255 255 / 0.55), 2px 2px 2px rgb(0 0 0 / 0.6); }
 
 /* ---------- grey browser screens ---------- */
 .grey-screen { position: absolute; inset: 0; }
@@ -203,8 +212,9 @@ button, a { font: inherit; color: inherit; }
 .ps-option {
   margin-top: 1.4rem; border: 0; background: transparent; cursor: pointer;
   font-weight: 700; font-size: clamp(1.6rem, 3.4vw, 2.6rem);
-  color: var(--cyan);
-  text-shadow: -1px -1px 0 #e6f7ff, 1px 1px 0 #1c3b4a, 2px 2px 4px rgb(0 0 0 / 0.5);
+  color: #8fd3f5;
+  -webkit-text-stroke: 2px rgb(30 30 30 / 0.85); paint-order: stroke fill;
+  text-shadow: -1px -1px 0 rgb(255 255 255 / 0.55), 2px 2px 2px rgb(0 0 0 / 0.6);
 }
 .save-details {
   margin-top: 0.6rem; max-height: 38vh; overflow: auto;
@@ -220,7 +230,7 @@ button, a { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: center; gap: 0.5rem;
 }
 .sys-panel { display: grid; gap: 1.4rem; min-width: min(36rem, 70vw); }
-.sys-panel .ps-title { text-shadow: none; font-weight: 500; font-size: clamp(1.4rem, 2.8vw, 2.2rem); text-align: center; }
+.sys-panel .ps-title { -webkit-text-stroke: 0; text-shadow: none; font-size: clamp(1.4rem, 2.8vw, 2.2rem); text-align: center; }
 .sys-table { margin: 0; display: grid; gap: 0.1rem; }
 .sys-row {
   display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem; align-items: baseline;

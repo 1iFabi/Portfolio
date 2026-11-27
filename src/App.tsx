@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useReducer, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useReducer, useState } from 'react'
 import { playBootSound } from './audio/bootSound'
 import { content } from './content'
 import { LanguageProvider } from './i18n'
@@ -14,7 +14,6 @@ import { hasWebGL, prefersReducedMotion } from './webgl'
 
 const Stage = lazy(() => import('./scenes/Stage'))
 
-const findSave = (card: 0 | 1, id: string) => content.cards[card].saves.find((s) => s.id === id) ?? content.cards[card].saves[0]
 
 const KEY_DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
 
@@ -53,13 +52,8 @@ function Console() {
     dispatch({ type: 'start' })
   }
 
-  const save = screen.name === 'save' ? findSave(screen.card, screen.saveId) : null
-  const style = save
-    ? ({ '--bg-a': save.bg[0], '--bg-b': save.bg[1], '--bg-c': save.bg[2] } as CSSProperties)
-    : undefined
-
   return (
-    <main className="console" data-screen={screen.name} style={style}>
+    <main className="console" data-screen={screen.name}>
       {webgl && screen.name !== 'start' && (
         <Suspense fallback={null}>
           <Stage screen={screen} reducedMotion={reduced} />
@@ -74,8 +68,13 @@ function Console() {
         {screen.name === 'version' && <VersionScreen dispatch={dispatch} />}
         {screen.name === 'cards' && <Cards focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'browser' && <Browser card={screen.card} focus={screen.focus} dispatch={dispatch} />}
-        {screen.name === 'save' && save && (
-          <SaveDetail card={screen.card} save={save} details={screen.details} dispatch={dispatch} />
+        {screen.name === 'save' && (
+          <SaveDetail
+            card={screen.card}
+            save={content.cards[screen.card].saves.find((s) => s.id === screen.saveId) ?? content.cards[screen.card].saves[0]}
+            details={screen.details}
+            dispatch={dispatch}
+          />
         )}
         {screen.name === 'settings' && <Settings page={screen.page} focus={screen.focus} dispatch={dispatch} />}
       </div>

@@ -8,16 +8,16 @@ import { BrowserScene, CardsScene } from './BrowserScene'
 export type StageProps = { screen: Screen; reducedMotion: boolean }
 
 export default function Stage({ screen, reducedMotion }: StageProps) {
-  const [maxDpr, setMaxDpr] = useState(2)
+  const [maxDpr, setMaxDpr] = useState(1)
 
   return (
     <div className="stage" aria-hidden="true">
       <Canvas
-        dpr={[1, maxDpr]}
+        dpr={[0.75, maxDpr]}
         camera={{ position: [...CAMERA_HOME], fov: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
-        <PerformanceMonitor onDecline={() => setMaxDpr(1)} />
+        <PerformanceMonitor onDecline={() => setMaxDpr(0.75)} />
         {screen.name === 'boot' ? (
           <>
             <fog attach="fog" args={['#000000', 14, 34]} />

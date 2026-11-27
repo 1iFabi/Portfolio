@@ -6,9 +6,9 @@ vi.mock('./scenes/Stage', () => ({ default: () => <div data-testid="stage" /> })
 
 const key = (k: string) => fireEvent.keyDown(window, { key: k })
 const toMenu = () => {
-  localStorage.setItem('bootSeen', '1')
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: /press start/i }))
+  key('x') // any key skips the intro
 }
 const onScreen = (name: string) => document.querySelector(`[data-screen="${name}"]`)
 
@@ -24,7 +24,7 @@ test('con WebGL: START lleva a la intro y monta el escenario 3D', async () => {
   expect(await screen.findByTestId('stage')).toBeInTheDocument()
 })
 
-test('con bootSeen, START va directo al menú', () => {
+test('una tecla durante la intro la salta y lleva al menú', () => {
   toMenu()
   expect(onScreen('menu')).toBeInTheDocument()
 })

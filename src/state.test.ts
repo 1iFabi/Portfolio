@@ -6,15 +6,13 @@ test('estado inicial es start', () => {
   expect(initialState()).toEqual({ name: 'start' })
 })
 
-test('start sin bootSeen va a boot; con bootSeen va al menú', () => {
-  expect(reduce({ name: 'start' }, { type: 'start' })).toEqual({ name: 'boot' })
+test('start siempre muestra la intro, aunque ya se haya visto antes', () => {
   localStorage.setItem('bootSeen', '1')
-  expect(reduce({ name: 'start' }, { type: 'start' })).toEqual({ name: 'menu', focus: 0 })
+  expect(reduce({ name: 'start' }, { type: 'start' })).toEqual({ name: 'boot' })
 })
 
-test('bootDone guarda bootSeen y va al menú; fuera de boot se ignora', () => {
+test('bootDone va al menú; fuera de boot se ignora', () => {
   expect(reduce({ name: 'boot' }, { type: 'bootDone' })).toEqual({ name: 'menu', focus: 0 })
-  expect(localStorage.getItem('bootSeen')).toBe('1')
   const s: Screen = { name: 'cards', focus: 1 }
   expect(reduce(s, { type: 'bootDone' })).toBe(s)
 })

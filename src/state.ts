@@ -1,5 +1,4 @@
 import { content } from './content'
-import { storage } from './storage'
 
 /** Rows of System Configuration, in order. Language/sound are toggled by the screen itself. */
 export const SETTINGS_PAGES = ['language', 'sound', 'hardware', 'contact', 'about'] as const
@@ -57,11 +56,10 @@ export function reduce(s: Screen, a: Action): Screen {
   switch (s.name) {
     case 'start':
       if (a.type !== 'start') return s
-      return storage.get('bootSeen') === '1' ? { name: 'menu', focus: 0 } : { name: 'boot' }
+      return { name: 'boot' }
 
     case 'boot':
       if (a.type !== 'bootDone') return s
-      storage.set('bootSeen', '1')
       return { name: 'menu', focus: 0 }
 
     case 'menu': {
