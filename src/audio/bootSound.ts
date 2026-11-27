@@ -22,9 +22,12 @@ function reverbImpulse(ctx: AudioContext, seconds: number): AudioBuffer {
 }
 
 /**
- * Original ~7 s boot swell, synthesized live (no audio files):
- * a deep, airy drone that slowly rises out of silence through a big reverb,
- * a breath of filtered noise underneath, and a crystalline bell ping near the end.
+ * Original ~7 s boot piece, synthesized live (no audio files), in four layers
+ * through one big dark reverb so it feels like a dim, empty room:
+ * 1. a deep sub boom out of silence,
+ * 2. a warm detuned pad (D, A, E, F#) slowly opening its filter,
+ * 3. a rising breath of noise,
+ * 4. a glassy arpeggio that echoes left and right, then everything rings out.
  */
 export function playBootSound(): void {
   if (isMuted()) return
@@ -37,50 +40,52 @@ export function playBootSound(): void {
     const end = t0 + DURATION
 
     const out = ctx.createGain()
-    out.gain.value = 0.9
+    out.gain.value = 0.8
     out.connect(ctx.destination)
-
     const reverb = ctx.createConvolver()
-    reverb.buffer = reverbImpulse(ctx, 4.5)
+    reverb.buffer = reverbImpulse(ctx, 5)
     const wet = ctx.createGain()
-    wet.gain.value = 0.8
+    wet.gain.value = 0.9
     reverb.connect(wet).connect(out)
-
-    const bus = ctx.createGain() // dry + send to reverb
+    const bus = ctx.createGain()
     const dry = ctx.createGain()
-    dry.gain.value = 0.35
+    dry.gain.value = 0.3
     bus.connect(dry).connect(out)
     bus.connect(reverb)
 
-    // Deep drone: soft sines a fifth/octave apart, slowly swelling.
-    const drone = ctx.createGain()
-    drone.gain.setValueAtTime(0.0001, t0)
-    drone.gain.exponentialRampToValueAtTime(0.22, t0 + 3.8)
-    drone.gain.setValueAtTime(0.22, t0 + 4.6)
-    drone.gain.exponentialRampToValueAtTime(0.0001, end)
-    const lp = ctx.createBiquadFilter()
-    lp.type = 'lowpass'
-    lp.frequency.setValueAtTime(180, t0)
-    lp.frequency.exponentialRampToValueAtTime(900, t0 + 4)
-    drone.connect(lp).connect(bus)
-    for (const [freq, type, gain, detune] of [
-      [41.2, 'sine', 0.9, 0],
-      [61.74, 'sine', 0.5, 3],
-      [82.41, 'triangle', 0.35, -4],
-      [123.47, 'sine', 0.2, 6],
-    ] as const) {
+    /** One oscillator with an attack/hold/release envelope into `dest`. */
+    const tone = (freq: number, type: OscillatorType, start: number, attack: number, peak: number, stop: number, dest: AudioNode, detune = 0) => {
       const osc = ctx.createOscillator()
       osc.type = type
       osc.frequency.value = freq
       osc.detune.value = detune
       const g = ctx.createGain()
-      g.gain.value = gain
-      osc.connect(g).connect(drone)
-      osc.start(t0)
-      osc.stop(end + 0.1)
+      g.gain.setValueAtTime(0.0001, start)
+      g.gain.exponentialRampToValueAtTime(peak, start + attack)
+      g.gain.exponentialRampToValueAtTime(0.0001, stop)
+      osc.connect(g).connect(dest)
+      osc.start(start)
+      osc.stop(stop + 0.05)
+      return osc
     }
 
-    // Air: band-passed noise breathing in with the drone.
+    // 1. Sub boom: a sine falling from 95 to 38 Hz.
+    const boom = tone(95, 'sine', t0, 0.03, 0.5, t0 + 2.4, bus)
+    boom.frequency.exponentialRampToValueAtTime(38, t0 + 1.6)
+
+    // 2. Pad: pairs of detuned saws through a lowpass that opens over 4 s.
+    const pad = ctx.createBiquadFilter()
+    pad.type = 'lowpass'
+    pad.Q.value = 2
+    pad.frequency.setValueAtTime(150, t0)
+    pad.frequency.exponentialRampToValueAtTime(1800, t0 + 4.2)
+    pad.frequency.exponentialRampToValueAtTime(400, end)
+    pad.connect(bus)
+    for (const f of [73.42, 110, 164.81, 185]) {
+      for (const d of [-7, 7]) tone(f, 'sawtooth', t0 + 0.4, 2.8, 0.035, end, pad, d)
+    }
+
+    // 3. Breath: band-passed noise rising with the pad.
     const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
     const nd = noiseBuf.getChannelData(0)
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1
@@ -89,37 +94,36 @@ export function playBootSound(): void {
     noise.loop = true
     const bp = ctx.createBiquadFilter()
     bp.type = 'bandpass'
-    bp.Q.value = 0.8
-    bp.frequency.setValueAtTime(400, t0)
-    bp.frequency.exponentialRampToValueAtTime(2400, t0 + 4.5)
+    bp.Q.value = 1.2
+    bp.frequency.setValueAtTime(300, t0)
+    bp.frequency.exponentialRampToValueAtTime(3200, t0 + 4)
     const air = ctx.createGain()
     air.gain.setValueAtTime(0.0001, t0)
-    air.gain.exponentialRampToValueAtTime(0.05, t0 + 4)
-    air.gain.exponentialRampToValueAtTime(0.0001, t0 + 5.6)
+    air.gain.exponentialRampToValueAtTime(0.06, t0 + 3.8)
+    air.gain.exponentialRampToValueAtTime(0.0001, t0 + 5.2)
     noise.connect(bp).connect(air).connect(bus)
     noise.start(t0)
     noise.stop(end)
 
-    // Crystalline bell ping: inharmonic partials, instant attack, long ring into the reverb.
-    const ping = t0 + 4.9
-    for (const [freq, gain, decay] of [
-      [1567.98, 0.16, 2.6],
-      [2349.32, 0.08, 1.8],
-      [3951.07, 0.04, 1.1],
-      [5274.04, 0.02, 0.7],
-    ] as const) {
-      const osc = ctx.createOscillator()
-      osc.frequency.value = freq
-      const g = ctx.createGain()
-      g.gain.setValueAtTime(0.0001, ping)
-      g.gain.exponentialRampToValueAtTime(gain, ping + 0.008)
-      g.gain.exponentialRampToValueAtTime(0.0001, ping + decay)
-      osc.connect(g).connect(bus)
-      osc.start(ping)
-      osc.stop(ping + decay + 0.1)
-    }
+    // 4. Glassy arpeggio (A5 E6 F#6 B6 E7) with a ping-pong echo.
+    const echo = ctx.createDelay(1)
+    echo.delayTime.value = 0.32
+    const feedback = ctx.createGain()
+    feedback.gain.value = 0.42
+    const pan = ctx.createStereoPanner()
+    pan.pan.value = 0.6
+    echo.connect(feedback).connect(echo)
+    echo.connect(pan).connect(bus)
+    const bells = ctx.createGain()
+    bells.connect(bus)
+    bells.connect(echo)
+    ;[880, 1318.5, 1480, 1975.5, 2637].forEach((f, i) => {
+      const at = t0 + 3.9 + i * 0.16
+      tone(f, 'sine', at, 0.006, 0.09, at + 2.2, bells)
+      tone(f * 2.76, 'sine', at, 0.004, 0.02, at + 0.5, bells) // inharmonic glint
+    })
 
-    setTimeout(() => void ctx.close(), (DURATION + 5) * 1000)
+    setTimeout(() => void ctx.close(), (DURATION + 6) * 1000)
   } catch {
     // Audio is decoration: any failure leaves the site silent, never broken.
   }

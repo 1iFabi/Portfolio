@@ -31,7 +31,7 @@ test('clic en una opción la enfoca y la selecciona', () => {
 
 test('anillo de puntos y ayudas Enter y Version; clic en Version despacha options', () => {
   const { dispatch, container } = setup()
-  expect(container.querySelectorAll('.orbit-dot').length).toBeGreaterThanOrEqual(8)
+  expect(container.querySelector('.orbit canvas')).toBeInTheDocument()
   expect(screen.getByText('Enter')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: /Version/ }))
   expect(dispatch).toHaveBeenCalledWith({ type: 'options' })

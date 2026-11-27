@@ -9,7 +9,7 @@ export function MainMenu({ focus, dispatch }: { focus: 0 | 1; dispatch: (a: Acti
   return (
     <>
       <div className="main-menu">
-        <Orbit />
+        <Orbit wander />
         <nav className="menu-options">
           {options.map((label, i) => (
             <button

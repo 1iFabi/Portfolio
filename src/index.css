@@ -105,32 +105,9 @@ button, a { font: inherit; color: inherit; }
   color: rgb(159 180 255 / 0.45); pointer-events: none;
 }
 
-/* ---------- orbit (ring of dots) ---------- */
-.orbit { position: relative; width: 7rem; height: 7rem; flex: none; }
-.orbit-ring {
-  position: absolute; inset: 0.9rem; border-radius: 50%;
-  box-shadow: 0 0 26px rgb(60 120 255 / 0.22), inset 0 0 20px rgb(60 120 255 / 0.18);
-}
-.orbit-spin { position: absolute; inset: 0; animation: orbit 1.8s linear infinite; }
-.orbit-slot { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-.orbit-dot {
-  position: absolute; left: -0.3rem; top: -0.3rem;
-  width: 0.6rem; height: 0.6rem; border-radius: 50%;
-  background: #eef8ff;
-  opacity: var(--o);
-  transform: translateY(-2.6rem);
-  box-shadow: 0 0 6px #b5ddff, 0 0 14px #4a90ff, 0 0 26px #2f6bff;
-}
-.orbit.entering .orbit-dot { animation: dot-in 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay) backwards; }
-@keyframes orbit { to { transform: rotate(360deg); } }
-@keyframes dot-in {
-  from {
-    transform: translate(var(--dx), var(--dy));
-    background: var(--c);
-    box-shadow: 0 0 10px var(--c);
-    opacity: 1;
-  }
-}
+/* ---------- orbit: canvas wider than its box so the dots can fly over the text ---------- */
+.orbit { position: relative; width: 7rem; height: 7rem; flex: none; z-index: 2; pointer-events: none; }
+.orbit canvas { position: absolute; left: -4rem; top: -4rem; width: 40rem; height: 15rem; }
 
 /* ---------- main menu ---------- */
 .main-menu {
@@ -254,6 +231,4 @@ button, a { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .start-label, .stage, .more-arrow { animation: none; }
-  .orbit-spin { animation-duration: 14s; }
-  .orbit-dot { animation: none; }
 }
