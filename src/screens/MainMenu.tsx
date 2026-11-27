@@ -24,29 +24,68 @@ export function Hud() {
   )
 }
 
+const DOTS = 9
+
+/** Glowing dots chasing each other around a ring, fading into a tail. */
+function Orbit() {
+  return (
+    <div className="orbit" aria-hidden="true">
+      <div className="orbit-ring" />
+      <div className="orbit-spin">
+        {Array.from({ length: DOTS }, (_, i) => (
+          <span
+            key={i}
+            className="orbit-dot"
+            // clockwise spin: the highest index leads, so it is the brightest
+            style={{ transform: `rotate(${i * 30}deg) translateY(-2.6rem)`, opacity: 0.2 + i * 0.1 }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function KeyHints() {
+  const { t } = useLang()
+  return (
+    <footer className="key-hints" aria-hidden="true">
+      <span>
+        <kbd>⏎</kbd> {t(content.ui.enter)}
+      </span>
+      <span>
+        <kbd>↑↓</kbd> {t(content.ui.select)}
+      </span>
+    </footer>
+  )
+}
+
 export function MainMenu({ focus, dispatch }: { focus: 0 | 1; dispatch: (a: Action) => void }) {
   const { t } = useLang()
   const options = [content.ui.browser, content.ui.settings]
   return (
     <>
       <Hud />
-      <nav className="main-menu">
-        {options.map((label, i) => (
-          <button
-            key={i}
-            type="button"
-            className="menu-option"
-            aria-current={focus === i ? 'true' : undefined}
-            onMouseEnter={() => dispatch({ type: 'focus', index: i })}
-            onClick={() => {
-              dispatch({ type: 'focus', index: i })
-              dispatch({ type: 'select' })
-            }}
-          >
-            {t(label)}
-          </button>
-        ))}
-      </nav>
+      <div className="main-menu">
+        <Orbit />
+        <nav className="menu-options">
+          {options.map((label, i) => (
+            <button
+              key={i}
+              type="button"
+              className="menu-option"
+              aria-current={focus === i ? 'true' : undefined}
+              onMouseEnter={() => dispatch({ type: 'focus', index: i })}
+              onClick={() => {
+                dispatch({ type: 'focus', index: i })
+                dispatch({ type: 'select' })
+              }}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </nav>
+      </div>
+      <KeyHints />
     </>
   )
 }

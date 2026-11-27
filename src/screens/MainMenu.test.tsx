@@ -42,3 +42,14 @@ test('botón de silencio alterna y persiste', () => {
   expect(localStorage.getItem('muted')).toBe('1')
   expect(screen.getByRole('button', { name: 'Enable sound' })).toBeInTheDocument()
 })
+
+test('muestra el anillo de puntos y las ayudas de teclas', () => {
+  const { container } = render(
+    <LanguageProvider>
+      <MainMenu focus={0} dispatch={vi.fn()} />
+    </LanguageProvider>,
+  )
+  expect(container.querySelectorAll('.orbit-dot').length).toBeGreaterThanOrEqual(8)
+  expect(screen.getByText('Enter')).toBeInTheDocument()
+  expect(screen.getByText('Select')).toBeInTheDocument()
+})

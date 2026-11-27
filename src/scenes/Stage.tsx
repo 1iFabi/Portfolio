@@ -5,7 +5,6 @@ import type { Points } from 'three'
 import type { Screen } from '../state'
 import { BootScene, CAMERA_HOME } from './BootScene'
 import { BrowserScene } from './BrowserScene'
-import { MenuScene } from './MenuScene'
 
 function Particles({ count, still }: { count: number; still: boolean }) {
   const ref = useRef<Points>(null)
@@ -50,12 +49,15 @@ export default function Stage({ screen, reducedMotion }: StageProps) {
             setParticles(500)
           }}
         />
-        <fog attach="fog" args={['#06122e', 8, 34]} />
-        <ambientLight intensity={0.35} />
-        <pointLight position={[0, 6, 6]} color="#6aa8ff" intensity={40} />
-        <Particles count={particles} still={reducedMotion} />
+        <fog attach="fog" args={['#02040c', 10, 34]} />
+        {screen.name !== 'boot' && (
+          <>
+            <ambientLight intensity={0.35} />
+            <pointLight position={[0, 6, 6]} color="#6aa8ff" intensity={40} />
+          </>
+        )}
+        {screen.name !== 'boot' && screen.name !== 'menu' && <Particles count={particles} still={reducedMotion} />}
         {screen.name === 'boot' && <BootScene seconds={reducedMotion ? 2.5 : 7} />}
-        {screen.name === 'menu' && <MenuScene focus={screen.focus} still={reducedMotion} />}
         {screen.name === 'browser' && <BrowserScene card={screen.card} focus={screen.focus} still={reducedMotion} />}
         {screen.name === 'save' && <BrowserScene card={screen.card} focus={0} openId={screen.saveId} still={reducedMotion} />}
       </Canvas>

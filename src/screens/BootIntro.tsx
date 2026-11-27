@@ -24,5 +24,12 @@ export function BootIntro({ onDone, durationMs }: { onDone: () => void; duration
     }
   }, [durationMs])
 
-  return <p className="boot-skip">{t(content.ui.skip)}</p>
+  return (
+    <>
+      <p className="boot-title" style={{ '--boot-ms': `${durationMs}ms` } as React.CSSProperties}>
+        {content.profile.name}
+      </p>
+      <p className="boot-skip">{t(content.ui.skip)}</p>
+    </>
+  )
 }

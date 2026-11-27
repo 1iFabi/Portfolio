@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { LanguageProvider } from '../i18n'
 import { BootIntro } from './BootIntro'
 
@@ -39,4 +39,9 @@ test('saltar y luego cumplir el tiempo no llama dos veces', () => {
   fireEvent.keyDown(window, { key: 'Enter' })
   act(() => vi.advanceTimersByTime(8000))
   expect(onDone).toHaveBeenCalledTimes(1)
+})
+
+test('la intro muestra el nombre de Fabián', () => {
+  setup()
+  expect(screen.getByText('Fabián Ayala Castillo')).toBeInTheDocument()
 })
