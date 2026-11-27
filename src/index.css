@@ -216,19 +216,53 @@ button, a { font: inherit; color: inherit; }
 }
 .sys-row dt, .sys-label { text-align: right; color: var(--grey-text); transition: color 0.3s; }
 .sys-row dd, .sys-value { margin: 0; color: #f2f2f2; }
-.ps-row { cursor: pointer; }
-.ps-row[aria-current='true'] .sys-label { color: var(--cyan); }
-.sys-chips {
-  list-style: none; margin: 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; max-width: 34rem;
-  font-size: clamp(1rem, 2vw, 1.5rem); color: #f2f2f2;
+
+/* ---------- System Configuration (one option at a time) ---------- */
+[data-screen='settings'] .stage {
+  background:
+    radial-gradient(circle at 36% 55%, #0b0a1c 0%, #1d1a3c 14%, transparent 40%),
+    radial-gradient(ellipse at 75% 30%, rgb(150 145 200 / 0.35), transparent 55%),
+    linear-gradient(135deg, #3a3668 0%, #5b5892 50%, #6f6ca6 100%);
 }
+.sys-date, .sys-time { position: absolute; top: 7%; font-size: clamp(1.2rem, 2.6vw, 2rem); }
+.sys-date { left: 6%; }
+.sys-time { right: 6%; }
+.sys-burst { position: absolute; left: calc(36% - 3.5rem); top: calc(55% - 3.5rem); }
+.sys-option {
+  position: absolute; left: 41%; right: 4%; top: 42%;
+  display: grid; justify-items: center; gap: 0.5rem; text-align: center;
+}
+.sys-option .ps-title { font-size: clamp(1.4rem, 3vw, 2.4rem); }
+.sys-option-label { display: flex; align-items: center; gap: 1rem; }
+.sys-option-label .ps-option { margin: 0; font-size: clamp(1.3rem, 2.8vw, 2.2rem); }
+.sys-arrows { display: grid; line-height: 0.9; }
+.sys-arrows button {
+  border: 0; background: transparent; cursor: pointer; padding: 0 0.2rem;
+  color: #d8d8e8; font-size: 1.15rem; text-shadow: 1px 1px 0 #222;
+}
+.sys-option-value { font-size: clamp(1.3rem, 2.8vw, 2.2rem); }
+.sys-option-value.small { font-size: clamp(0.95rem, 1.8vw, 1.35rem); max-width: 34rem; line-height: 1.4; }
+.sys-option-value a { color: inherit; text-decoration: none; }
+.sys-option-value a:hover { text-decoration: underline; }
+.sys-choices { display: inline-flex; gap: 1.2rem; }
+.sys-choices button { border: 0; background: transparent; cursor: pointer; padding: 0; color: #8a8aa0; -webkit-text-stroke: inherit; }
+.sys-choices button[aria-current='true'] { color: #8fd3f5; }
+
+/* ---------- screen change: the new screen fades in from black (slower into the menu) ---------- */
+.veil {
+  position: absolute; inset: 0; z-index: 5; background: #000; pointer-events: none;
+  animation: veil 0.7s ease-out forwards;
+}
+[data-screen='menu'] .veil { animation-duration: 1.6s; }
+@keyframes veil { to { opacity: 0; } }
 
 @media (max-width: 640px) {
+  .sys-option { left: 6%; right: 6%; top: 60%; }
   .save-info { left: 6%; right: 6%; width: auto; top: auto; bottom: 16%; }
   .key-hints { gap: 2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .start-label, .stage, .more-arrow { animation: none; }
+  .veil { animation-duration: 0.2s; }
 }

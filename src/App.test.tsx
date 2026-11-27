@@ -53,11 +53,12 @@ test('teclado: Browser → card → partida → Details → volver con el mismo 
   expect(screen.getByRole('button', { name: /Kine Carrasco/ })).toHaveAttribute('aria-current', 'true')
 })
 
-test('teclado: en configuración, Enter sobre Language cambia a español', () => {
+test('teclado: en configuración, Enter y → sobre Language cambian a español', () => {
   toMenu()
   key('ArrowDown')
-  key('Enter')
-  key('Enter')
+  key('Enter') // open System Configuration
+  key('Enter') // choose language
+  key('ArrowRight')
   expect(screen.getByRole('heading', { name: 'Configuración del sistema' })).toBeInTheDocument()
 })
 

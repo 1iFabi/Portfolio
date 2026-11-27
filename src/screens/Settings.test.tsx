@@ -1,69 +1,70 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { LanguageProvider } from '../i18n'
-import type { SettingsPage } from '../state'
+import { SETTINGS_ROWS, type SettingsRow } from '../state'
 import { Settings } from './Settings'
 import { VersionScreen } from './VersionScreen'
 
-const setup = (page: SettingsPage = 'main', focus = 0) => {
+const setup = (row: SettingsRow = 'language', choosing = false) => {
   const dispatch = vi.fn()
   const view = render(
     <LanguageProvider>
-      <Settings page={page} focus={focus} dispatch={dispatch} />
+      <Settings focus={SETTINGS_ROWS.indexOf(row)} choosing={choosing} dispatch={dispatch} />
     </LanguageProvider>,
   )
   return { dispatch, ...view }
 }
 
-test('main: título amarillo y filas con valor; Language muestra English', () => {
-  setup()
+test('una opción a la vez: título amarillo, Language con su valor, fecha y hora arriba', () => {
+  const { container } = setup()
   expect(screen.getByRole('heading', { name: 'System Configuration' })).toHaveClass('ps-title')
-  expect(screen.getByRole('button', { name: /Language\s*English/ })).toHaveAttribute('aria-current', 'true')
-  expect(screen.getByRole('button', { name: /Sound\s*On/ })).toBeInTheDocument()
+  expect(screen.getByText('System Language')).toBeInTheDocument()
+  expect(screen.getByText('English')).toBeInTheDocument()
+  expect(screen.queryByText('Sound')).toBeNull()
+  expect(container.querySelector('.sys-date')?.textContent).toMatch(/\d{2}\/\d{2}\/\d{4}/)
+  expect(container.querySelector('.sys-time')?.textContent).toMatch(/\d{2}:\d{2}:\d{2}/)
 })
 
-test('main: clic en Language cambia todo a español', () => {
-  setup()
-  fireEvent.click(screen.getByRole('button', { name: /Language/ }))
-  expect(screen.getByRole('heading', { name: 'Configuración del sistema' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /Idioma del sistema\s*Español/ })).toBeInTheDocument()
-})
-
-test('main: Enter en Sound alterna y persiste', () => {
-  setup('main', 1)
-  fireEvent.keyDown(window, { key: 'Enter' })
-  expect(localStorage.getItem('muted')).toBe('1')
-  expect(screen.getByRole('button', { name: /Sound\s*Off/ })).toBeInTheDocument()
-})
-
-test('main: clic en Hardware enfoca y selecciona', () => {
+test('flechas ▲▼ mueven entre opciones', () => {
   const { dispatch } = setup()
-  fireEvent.click(screen.getByRole('button', { name: /Hardware/ }))
-  expect(dispatch.mock.calls).toEqual([[{ type: 'focus', index: 2 }], [{ type: 'select' }]])
+  fireEvent.click(screen.getByRole('button', { name: /next option/i }))
+  expect(dispatch).toHaveBeenCalledWith({ type: 'move', dir: 'down' })
 })
 
-test('about: nombre, universidad, ubicación y versión', () => {
-  setup('about')
+test('eligiendo idioma: muestra ambas opciones y → cambia todo a español', () => {
+  setup('language', true)
+  expect(screen.getByText('Español')).toBeInTheDocument()
+  fireEvent.keyDown(window, { key: 'ArrowRight' })
+  expect(screen.getByRole('heading', { name: 'Configuración del sistema' })).toBeInTheDocument()
+})
+
+test('eligiendo sonido: → lo apaga y queda guardado', () => {
+  setup('sound', true)
+  fireEvent.keyDown(window, { key: 'ArrowRight' })
+  expect(localStorage.getItem('muted')).toBe('1')
+})
+
+test('filas de info: nombre y tecnologías', () => {
+  setup('owner')
   expect(screen.getByText('Fabián Ayala Castillo')).toBeInTheDocument()
-  expect(screen.getByText("Universidad de O'Higgins")).toBeInTheDocument()
-  expect(screen.getByText('Machalí, Chile')).toBeInTheDocument()
-  expect(screen.getByText('2026')).toBeInTheDocument()
+  cleanup()
+  setup('skills')
+  expect(screen.getByText(/React/)).toBeInTheDocument()
 })
 
-test('hardware: lista las tecnologías', () => {
-  setup('hardware')
-  expect(screen.getByText('React')).toBeInTheDocument()
-  expect(screen.getByText('Django REST')).toBeInTheDocument()
-})
-
-test('contact: correo, GitHub, LinkedIn y CV descargable; sin teléfono', () => {
-  const { container } = setup('contact')
-  expect(screen.getByRole('link', { name: /fabiayala2010@hotmail\.com/ })).toHaveAttribute('href', 'mailto:fabiayala2010@hotmail.com')
-  expect(screen.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/1iFabi')
-  expect(screen.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/fabian-ayala-c/')
-  const cv = screen.getByRole('link', { name: /Résumé/ })
-  expect(cv).toHaveAttribute('href', '/cv.pdf')
-  expect(cv).toHaveAttribute('download')
+test('contacto: enlaces correctos, CV descargable y Enter abre el enlace; sin teléfono', () => {
+  const { container } = setup('github')
+  const gh = screen.getByRole('link', { name: /github\.com\/1iFabi/ })
+  expect(gh).toHaveAttribute('href', 'https://github.com/1iFabi')
+  const click = vi.spyOn(gh, 'click').mockImplementation(() => {})
+  fireEvent.keyDown(window, { key: 'Enter' })
+  expect(click).toHaveBeenCalled()
   expect(container.querySelector('a[href^="tel:"]')).toBeNull()
+  cleanup()
+  setup('cv')
+  expect(screen.getByRole('link', { name: /Résumé/ })).toHaveAttribute('download')
+  cleanup()
+  setup('email')
+  expect(screen.getByRole('link', { name: /fabiayala2010@hotmail\.com/ })).toHaveAttribute('href', 'mailto:fabiayala2010@hotmail.com')
 })
 
 test('VersionScreen: título y filas de versión', () => {

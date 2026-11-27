@@ -197,6 +197,9 @@ export const content = {
     skip: L('Press any key to skip', 'Presiona cualquier tecla para saltar'),
     version: L('Version', 'Versión'),
     owner: L('Owner', 'Usuario'),
+    role: L('Role', 'Rol'),
+    nextOption: L('Next option', 'Opción siguiente'),
+    prevOption: L('Previous option', 'Opción anterior'),
     school: L('University', 'Universidad'),
     place: L('Location', 'Ubicación'),
     coffee: L(

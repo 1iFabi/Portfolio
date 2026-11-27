@@ -1,4 +1,4 @@
-import { initialState, reduce, SETTINGS_PAGES, type Screen } from './state'
+import { initialState, reduce, SETTINGS_ROWS, type Screen } from './state'
 
 const go = (s: Screen, ...actions: Parameters<typeof reduce>[1][]) => actions.reduce(reduce, s)
 
@@ -29,7 +29,7 @@ test('menú: up/down entre Browser y System Configuration', () => {
 
 test('menú: select abre las memory cards o la configuración; options abre Version', () => {
   expect(reduce({ name: 'menu', focus: 0 }, { type: 'select' })).toEqual({ name: 'cards', focus: 0 })
-  expect(reduce({ name: 'menu', focus: 1 }, { type: 'select' })).toEqual({ name: 'settings', page: 'main', focus: 0 })
+  expect(reduce({ name: 'menu', focus: 1 }, { type: 'select' })).toEqual({ name: 'settings', focus: 0, choosing: false })
   expect(reduce({ name: 'menu', focus: 0 }, { type: 'options' })).toEqual({ name: 'version' })
   expect(reduce({ name: 'version' }, { type: 'back' })).toEqual({ name: 'menu', focus: 0 })
 })
@@ -55,25 +55,24 @@ test('browser select abre la partida; select en la partida alterna Details; back
   expect(reduce(opened, { type: 'back' })).toEqual({ name: 'browser', card: 1, focus: 1 })
 })
 
-test('settings: filas del main, select entra a páginas con subpágina y back vuelve', () => {
-  const main: Screen = { name: 'settings', page: 'main', focus: 0 }
-  expect(go(main, ...Array(9).fill({ type: 'move', dir: 'down' }))).toEqual({ ...main, focus: SETTINGS_PAGES.length - 1 })
-  const hw = SETTINGS_PAGES.indexOf('hardware')
-  expect(reduce({ ...main, focus: hw }, { type: 'select' })).toEqual({ name: 'settings', page: 'hardware', focus: 0 })
-  expect(reduce({ name: 'settings', page: 'hardware', focus: 0 }, { type: 'back' })).toEqual({ ...main, focus: hw })
-  expect(reduce(main, { type: 'back' })).toEqual({ name: 'menu', focus: 1 })
+test('settings: una opción a la vez; ↑↓ recorre todas las filas y back vuelve al menú', () => {
+  const s: Screen = { name: 'settings', focus: 0, choosing: false }
+  expect(go(s, ...Array(30).fill({ type: 'move', dir: 'down' }))).toEqual({ ...s, focus: SETTINGS_ROWS.length - 1 })
+  expect(reduce(s, { type: 'back' })).toEqual({ name: 'menu', focus: 1 })
 })
 
-test('settings: language y sound no cambian de página al seleccionar (los maneja la pantalla)', () => {
-  const lang = { name: 'settings', page: 'main', focus: SETTINGS_PAGES.indexOf('language') } as const
-  expect(reduce(lang, { type: 'select' })).toEqual(lang)
-  const sound = { name: 'settings', page: 'main', focus: SETTINGS_PAGES.indexOf('sound') } as const
-  expect(reduce(sound, { type: 'select' })).toEqual(sound)
+test('settings: Enter en Language/Sound abre la elección; Enter o back la cierran; ↑↓ no se mueven mientras elige', () => {
+  const lang: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('language'), choosing: false }
+  const choosing = reduce(lang, { type: 'select' })
+  expect(choosing).toEqual({ ...lang, choosing: true })
+  expect(reduce(choosing, { type: 'move', dir: 'down' })).toBe(choosing)
+  expect(reduce(choosing, { type: 'select' })).toEqual(lang)
+  expect(reduce(choosing, { type: 'back' })).toEqual(lang)
 })
 
-test('settings: contact tiene 4 filas navegables', () => {
-  const contact: Screen = { name: 'settings', page: 'contact', focus: 0 }
-  expect(go(contact, ...Array(6).fill({ type: 'move', dir: 'down' }))).toEqual({ ...contact, focus: 3 })
+test('settings: Enter en una fila de enlace no cambia el estado (la pantalla abre el enlace)', () => {
+  const gh: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('github'), choosing: false }
+  expect(reduce(gh, { type: 'select' })).toBe(gh)
 })
 
 test('focus repetido devuelve el mismo objeto (no re-render en cada movimiento del puntero)', () => {

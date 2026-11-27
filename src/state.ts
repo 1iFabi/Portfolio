@@ -1,18 +1,9 @@
 import { content } from './content'
 
-/** Rows of System Configuration, in order. Language/sound are toggled by the screen itself. */
-export const SETTINGS_PAGES = ['language', 'sound', 'hardware', 'contact', 'about'] as const
-export type SettingsPage = 'main' | (typeof SETTINGS_PAGES)[number]
-
-/** Rows that can be focused on each settings page. */
-const PAGE_ROWS: Record<SettingsPage, number> = {
-  main: SETTINGS_PAGES.length,
-  language: 1,
-  sound: 1,
-  hardware: 1,
-  contact: 4,
-  about: 1,
-}
+/** Options of System Configuration, shown one at a time. Language and sound open a choice; the rest show info or open a link. */
+export const SETTINGS_ROWS = ['language', 'sound', 'owner', 'role', 'school', 'place', 'skills', 'email', 'github', 'linkedin', 'cv'] as const
+export type SettingsRow = (typeof SETTINGS_ROWS)[number]
+const CHOICE_ROWS: readonly SettingsRow[] = ['language', 'sound']
 
 export type Screen =
   | { name: 'start' }
@@ -22,7 +13,7 @@ export type Screen =
   | { name: 'cards'; focus: 0 | 1 }
   | { name: 'browser'; card: 0 | 1; focus: number }
   | { name: 'save'; card: 0 | 1; saveId: string; details: boolean }
-  | { name: 'settings'; page: SettingsPage; focus: number }
+  | { name: 'settings'; focus: number; choosing: boolean }
 
 export type Dir = 'up' | 'down' | 'left' | 'right'
 
@@ -65,7 +56,7 @@ export function reduce(s: Screen, a: Action): Screen {
     case 'menu': {
       const f = nextFocus(s.focus, 2, a)
       if (f !== null) return withFocus(s, f as 0 | 1)
-      if (a.type === 'select') return s.focus === 0 ? { name: 'cards', focus: 0 } : { name: 'settings', page: 'main', focus: 0 }
+      if (a.type === 'select') return s.focus === 0 ? { name: 'cards', focus: 0 } : { name: 'settings', focus: 0, choosing: false }
       if (a.type === 'options') return { name: 'version' }
       return s
     }
@@ -101,15 +92,11 @@ export function reduce(s: Screen, a: Action): Screen {
       }
 
     case 'settings': {
-      const f = nextFocus(s.focus, PAGE_ROWS[s.page], a)
+      if (s.choosing) return a.type === 'select' || a.type === 'back' ? { ...s, choosing: false } : s
+      const f = nextFocus(s.focus, SETTINGS_ROWS.length, a)
       if (f !== null) return withFocus(s, f)
-      if (s.page === 'main') {
-        const row = SETTINGS_PAGES[s.focus]
-        if (a.type === 'select' && row !== 'language' && row !== 'sound') return { name: 'settings', page: row, focus: 0 }
-        if (a.type === 'back') return { name: 'menu', focus: 1 }
-        return s
-      }
-      if (a.type === 'back') return { name: 'settings', page: 'main', focus: SETTINGS_PAGES.indexOf(s.page) }
+      if (a.type === 'select' && CHOICE_ROWS.includes(SETTINGS_ROWS[s.focus])) return { ...s, choosing: true }
+      if (a.type === 'back') return { name: 'menu', focus: 1 }
       return s
     }
   }

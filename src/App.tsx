@@ -59,6 +59,8 @@ function Console() {
           <Stage screen={screen} reducedMotion={reduced} />
         </Suspense>
       )}
+      {/* each new screen fades in from black */}
+      {screen.name !== 'start' && <div key={screen.name} className="veil" aria-hidden="true" />}
       <div className="overlay">
         {screen.name === 'start' && <StartScreen onStart={start} />}
         {screen.name === 'boot' && webgl && (
@@ -76,7 +78,7 @@ function Console() {
             dispatch={dispatch}
           />
         )}
-        {screen.name === 'settings' && <Settings page={screen.page} focus={screen.focus} dispatch={dispatch} />}
+        {screen.name === 'settings' && <Settings focus={screen.focus} choosing={screen.choosing} dispatch={dispatch} />}
       </div>
     </main>
   )
