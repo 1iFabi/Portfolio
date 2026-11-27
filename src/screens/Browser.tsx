@@ -1,67 +1,95 @@
+import { useEffect, useState } from 'react'
 import { content } from '../content'
 import { useLang } from '../i18n'
+import { slotX, SLOTS, type SlotKind } from '../layout'
 import type { Action } from '../state'
+import { KeyHints } from './ui'
 
-export function Browser({ card, focus, dispatch }: { card: 0 | 1; focus: number; dispatch: (a: Action) => void }) {
+type Dispatch = (a: Action) => void
+
+/** Invisible hit areas laid over the 3D icons (which the Stage places at the same fractions). */
+function Slots({ kind, focus, labels, dispatch }: {
+  kind: SlotKind
+  focus: number
+  labels: string[]
+  dispatch: Dispatch
+}) {
+  return (
+    <ul className={`slots slots-${kind}`}>
+      {labels.map((label, i) => (
+        <li key={i} style={{ left: `${slotX(kind, i, labels.length) * 100}%`, top: `${SLOTS[kind].top * 100}%` }}>
+          <button
+            type="button"
+            className="slot"
+            aria-label={label}
+            aria-current={focus === i ? 'true' : undefined}
+            onPointerMove={() => dispatch({ type: 'focus', index: i })}
+            onClick={() => {
+              dispatch({ type: 'focus', index: i })
+              dispatch({ type: 'select' })
+            }}
+          />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function Cards({ focus, dispatch }: { focus: 0 | 1; dispatch: Dispatch }) {
+  const { t } = useLang()
+  const current = content.cards[focus]
+  return (
+    <section className="grey-screen">
+      <header className="grey-head">
+        <p className="ps-text">{t(content.ui.portfolio)}</p>
+        <div>
+          <h2 className="ps-title">{current.slot}</h2>
+          <p className="ps-text ps-sub">{t(current.name)}</p>
+        </div>
+      </header>
+      <Slots
+        kind="cards"
+        focus={focus}
+        labels={content.cards.map((c) => `${c.slot} · ${t(c.name)}`)}
+        dispatch={dispatch}
+      />
+      <KeyHints items={['enter', 'back']} dispatch={dispatch} />
+    </section>
+  )
+}
+
+const LOADING_MS = 1400
+
+export function Browser({ card, focus, dispatch }: { card: 0 | 1; focus: number; dispatch: Dispatch }) {
   const { t } = useLang()
   const current = content.cards[card]
   const focused = current.saves[focus]
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), LOADING_MS)
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
-    <section className="browser">
-      <header className="browser-head">
-        <button
-          type="button"
-          className="card-arrow"
-          aria-label={t(content.ui.prevCard)}
-          disabled={card === 0}
-          onClick={() => dispatch({ type: 'move', dir: 'left' })}
-        >
-          ◀
-        </button>
-        <h2 className="browser-title">{t(current.name)}</h2>
-        <button
-          type="button"
-          className="card-arrow"
-          aria-label={t(content.ui.nextCard)}
-          disabled={card === content.cards.length - 1}
-          onClick={() => dispatch({ type: 'move', dir: 'right' })}
-        >
-          ▶
-        </button>
+    <section className="grey-screen">
+      <header className="grey-head">
+        <div>
+          <p className="ps-text">{current.slot}</p>
+          <p className="ps-text ps-sub">
+            {t(current.name)} · {current.saves.length} {t(content.ui.saves)}
+          </p>
+        </div>
+        {focused && <h2 className="ps-title">{t(focused.title)}</h2>}
       </header>
-
-      <ul className="save-list">
-        {current.saves.map((s, i) => (
-          <li key={s.id}>
-            <button
-              type="button"
-              className="save-slot"
-              aria-current={focus === i ? 'true' : undefined}
-              onMouseEnter={() => dispatch({ type: 'focus', index: i })}
-              onClick={() => {
-                dispatch({ type: 'focus', index: i })
-                dispatch({ type: 'select' })
-              }}
-            >
-              <span className="save-title">{t(s.title)}</span>
-              <span className="save-dates">{s.dates}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      {focused && (
-        <footer className="save-info" aria-live="polite">
-          <strong>{t(focused.title)}</strong>
-          <span>{focused.dates}</span>
-          <p>{t(focused.summary)}</p>
-        </footer>
-      )}
-
-      <button type="button" className="back-button" onClick={() => dispatch({ type: 'back' })}>
-        {t(content.ui.back)}
-      </button>
+      <Slots
+        kind="saves"
+        focus={focus}
+        labels={current.saves.map((s) => t(s.title))}
+        dispatch={dispatch}
+      />
+      {loading && <p className="now-loading ps-text">{t(content.ui.nowLoading)}</p>}
+      <span className="more-arrow" aria-hidden="true">▼</span>
+      <KeyHints items={['enter', 'back']} dispatch={dispatch} />
     </section>
   )
 }

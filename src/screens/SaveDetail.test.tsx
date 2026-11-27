@@ -5,26 +5,37 @@ import { SaveDetail } from './SaveDetail'
 
 const genomia = content.cards[0].saves[0]
 
-const setup = () => {
-  const onBack = vi.fn()
+const setup = (details = false) => {
+  const dispatch = vi.fn()
   render(
     <LanguageProvider>
-      <SaveDetail save={genomia} onBack={onBack} />
+      <SaveDetail card={0} save={genomia} details={details} dispatch={dispatch} />
     </LanguageProvider>,
   )
-  return onBack
+  return dispatch
 }
 
-test('muestra título, bullets, tecnologías y trofeo', () => {
+test('muestra la card, el título en amarillo, fechas, tecnologías y trofeo', () => {
   setup()
-  expect(screen.getByRole('heading', { name: 'GenomIA' })).toBeInTheDocument()
-  expect(screen.getByText(/Vite \+ React on the frontend and Django/)).toBeInTheDocument()
-  expect(screen.getByText('Django')).toBeInTheDocument()
+  expect(screen.getByText('Memory Card 1')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'GenomIA' })).toHaveClass('ps-title')
+  expect(screen.getByText('2025/08 – 2026/01')).toBeInTheDocument()
+  expect(screen.getByText(/Django/)).toBeInTheDocument()
   expect(screen.getByText(/ANID IDeA I\+D 2026/)).toBeInTheDocument()
 })
 
-test('botón volver llama onBack', () => {
-  const onBack = setup()
-  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-  expect(onBack).toHaveBeenCalled()
+test('Details cerrado no muestra los bullets; abierto sí', () => {
+  setup(false)
+  expect(screen.queryByText(/Vite \+ React on the frontend/)).not.toBeInTheDocument()
+})
+
+test('Details abierto muestra los bullets', () => {
+  setup(true)
+  expect(screen.getByText(/Vite \+ React on the frontend/)).toBeInTheDocument()
+})
+
+test('clic en Details despacha select', () => {
+  const dispatch = setup()
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }))
+  expect(dispatch).toHaveBeenCalledWith({ type: 'select' })
 })

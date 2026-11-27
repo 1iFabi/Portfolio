@@ -11,16 +11,19 @@ export type Save = {
   tech: string[]
   links?: { label: Localized; url: string }[]
   icon: 'helix' | 'heart' | 'server' | 'chalk' | 'cup'
+  /** Three CSS colours for the save's background gradient. */
+  bg: [string, string, string]
 }
 
-export type Card = { id: 'projects' | 'experience'; name: Localized; saves: Save[] }
+export type Card = { id: 'projects' | 'experience'; slot: string; name: Localized; saves: Save[] }
 
 const L = (en: string, es: string): Localized => ({ en, es })
 
 const cards: Card[] = [
   {
     id: 'projects',
-    name: L('Memory Card 1 · Projects', 'Memory Card 1 · Proyectos'),
+    slot: 'Memory Card 1',
+    name: L('Projects', 'Proyectos'),
     saves: [
       {
         id: 'genomia',
@@ -47,6 +50,7 @@ const cards: Card[] = [
         trophy: L('Trophy unlocked: ANID IDeA I+D 2026 winner', 'Trofeo desbloqueado: Ganador ANID IDeA I+D 2026'),
         tech: ['React', 'Vite', 'Django', 'Python', 'TypeScript'],
         icon: 'helix',
+        bg: ['#1fa38a', '#2b5fd9', '#9a3fd1'],
       },
       {
         id: 'kine',
@@ -62,12 +66,14 @@ const cards: Card[] = [
         ],
         tech: ['React', 'Vite', 'Tailwind CSS', 'Spline'],
         icon: 'heart',
+        bg: ['#e0457b', '#f08a3c', '#f2d14b'],
       },
     ],
   },
   {
     id: 'experience',
-    name: L('Memory Card 2 · Experience', 'Memory Card 2 · Experiencia'),
+    slot: 'Memory Card 2',
+    name: L('Experience', 'Experiencia'),
     saves: [
       {
         id: 'sonda',
@@ -90,6 +96,7 @@ const cards: Card[] = [
         ],
         tech: ['Python', 'Bash', 'PowerShell', 'SQL', 'Excel'],
         icon: 'server',
+        bg: ['#2c3e8f', '#2aa3c9', '#7be0c3'],
       },
       {
         id: 'teaching',
@@ -108,6 +115,7 @@ const cards: Card[] = [
         ],
         tech: ['MIPS', 'SQL'],
         icon: 'chalk',
+        bg: ['#2f7d4f', '#c9b23a', '#e0702f'],
       },
       {
         id: 'starbucks',
@@ -126,6 +134,7 @@ const cards: Card[] = [
         ],
         tech: [],
         icon: 'cup',
+        bg: ['#d93b2b', '#d6358f', '#8f3fd6'],
       },
     ],
   },
@@ -156,10 +165,29 @@ export const content = {
     { label: L('Spanish', 'Español'), level: L('Native', 'Nativo'), selectable: 'es' },
     { label: L('Portuguese', 'Portugués'), level: L('Basic', 'Básico'), selectable: null },
   ] as { label: Localized; level: Localized; selectable: Lang | null }[],
+  versionRows: [
+    { label: L('Portfolio', 'Portafolio'), value: '2026' },
+    { label: L('Interface', 'Interfaz'), value: 'React 19' },
+    { label: L('Renderer', 'Renderizado'), value: 'three.js r187' },
+    { label: L('Build', 'Compilación'), value: 'Vite 8' },
+    { label: L('Audio', 'Audio'), value: 'Web Audio API' },
+  ],
   ui: {
     pressStart: L('Press START', 'Presiona START'),
     browser: L('Browser', 'Explorador'),
-    settings: L('System Settings', 'Configuración del sistema'),
+    settings: L('System Configuration', 'Configuración del sistema'),
+    versionInfo: L('Version Information', 'Información de versión'),
+    nowLoading: L('Now loading...', 'Cargando...'),
+    details: L('Details', 'Detalles'),
+    sound: L('Sound', 'Sonido'),
+    on: L('On', 'Activado'),
+    off: L('Off', 'Desactivado'),
+    about: L('About', 'Acerca de'),
+    saves: L('saves', 'partidas'),
+    portfolio: L('Portfolio', 'Portafolio'),
+    email: L('Email', 'Correo'),
+    cv: L('Résumé (PDF)', 'Currículum (PDF)'),
+    open: L('Open', 'Abrir'),
     language: L('System Language', 'Idioma del sistema'),
     hardware: L('Hardware', 'Hardware'),
     info: L('System Information', 'Información del sistema'),

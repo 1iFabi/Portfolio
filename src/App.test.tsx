@@ -4,6 +4,14 @@ import App from './App'
 vi.mock('./webgl', () => ({ hasWebGL: () => true, prefersReducedMotion: () => false }))
 vi.mock('./scenes/Stage', () => ({ default: () => <div data-testid="stage" /> }))
 
+const key = (k: string) => fireEvent.keyDown(window, { key: k })
+const toMenu = () => {
+  localStorage.setItem('bootSeen', '1')
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: /press start/i }))
+}
+const onScreen = (name: string) => document.querySelector(`[data-screen="${name}"]`)
+
 test('arranca en la pantalla START', () => {
   render(<App />)
   expect(screen.getByText(/press start/i)).toBeInTheDocument()
@@ -12,47 +20,49 @@ test('arranca en la pantalla START', () => {
 test('con WebGL: START lleva a la intro y monta el escenario 3D', async () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: /press start/i }))
-  expect(document.querySelector('[data-screen="boot"]')).toBeInTheDocument()
+  expect(onScreen('boot')).toBeInTheDocument()
   expect(await screen.findByTestId('stage')).toBeInTheDocument()
 })
 
 test('con bootSeen, START va directo al menú', () => {
-  localStorage.setItem('bootSeen', '1')
-  render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: /press start/i }))
-  expect(document.querySelector('[data-screen="menu"]')).toBeInTheDocument()
+  toMenu()
+  expect(onScreen('menu')).toBeInTheDocument()
 })
 
-test('teclado: flecha abajo + Enter en el menú abre la configuración; Escape vuelve', () => {
-  localStorage.setItem('bootSeen', '1')
-  render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: /press start/i }))
-  fireEvent.keyDown(window, { key: 'ArrowDown' })
-  fireEvent.keyDown(window, { key: 'Enter' })
-  expect(document.querySelector('[data-screen="settings"]')).toBeInTheDocument()
-  fireEvent.keyDown(window, { key: 'Escape' })
-  expect(document.querySelector('[data-screen="menu"]')).toBeInTheDocument()
+test('teclado: abajo + Enter abre la configuración; Escape vuelve', () => {
+  toMenu()
+  key('ArrowDown')
+  key('Enter')
+  expect(onScreen('settings')).toBeInTheDocument()
+  key('Escape')
+  expect(onScreen('menu')).toBeInTheDocument()
 })
 
-test('explorador: Enter abre la partida y Escape vuelve con el mismo foco', () => {
-  localStorage.setItem('bootSeen', '1')
-  render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: /press start/i }))
-  fireEvent.keyDown(window, { key: 'Enter' })
-  fireEvent.keyDown(window, { key: 'ArrowDown' })
-  fireEvent.keyDown(window, { key: 'Enter' })
+test('teclado: Browser → card → partida → Details → volver con el mismo foco', () => {
+  toMenu()
+  key('Enter')
+  expect(onScreen('cards')).toBeInTheDocument()
+  key('Enter')
+  key('ArrowRight')
+  key('Enter')
   expect(screen.getByRole('heading', { name: 'Kine Carrasco' })).toBeInTheDocument()
-  fireEvent.keyDown(window, { key: 'Escape' })
+  key('Enter')
+  expect(screen.getByText(/Designed and built the site/)).toBeInTheDocument()
+  key('Escape')
+  key('Escape')
   expect(screen.getByRole('button', { name: /Kine Carrasco/ })).toHaveAttribute('aria-current', 'true')
 })
 
-test('configuración: flecha abajo + Enter cambia el idioma a español', () => {
-  localStorage.setItem('bootSeen', '1')
-  render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: /press start/i }))
-  fireEvent.keyDown(window, { key: 'ArrowDown' })
-  fireEvent.keyDown(window, { key: 'Enter' })
-  fireEvent.keyDown(window, { key: 'ArrowDown' })
-  fireEvent.keyDown(window, { key: 'Enter' })
-  expect(screen.getByRole('heading', { name: 'Idioma del sistema' })).toBeInTheDocument()
+test('teclado: en configuración, Enter sobre Language cambia a español', () => {
+  toMenu()
+  key('ArrowDown')
+  key('Enter')
+  key('Enter')
+  expect(screen.getByRole('heading', { name: 'Configuración del sistema' })).toBeInTheDocument()
+})
+
+test('teclado: V en el menú abre Version Information', () => {
+  toMenu()
+  key('v')
+  expect(screen.getByRole('heading', { name: 'Version Information' })).toBeInTheDocument()
 })

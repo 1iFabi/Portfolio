@@ -1,34 +1,45 @@
 import { content, type Save } from '../content'
 import { useLang } from '../i18n'
+import type { Action } from '../state'
+import { KeyHints } from './ui'
 
-export function SaveDetail({ save, onBack }: { save: Save; onBack: () => void }) {
+export function SaveDetail({ card, save, details, dispatch }: {
+  card: 0 | 1
+  save: Save
+  details: boolean
+  dispatch: (a: Action) => void
+}) {
   const { t } = useLang()
   return (
-    <article className="save-detail">
-      <h2>{t(save.title)}</h2>
-      <p className="save-dates">{save.dates}</p>
-      <p className="save-summary">{t(save.summary)}</p>
-      {save.trophy && <p className="save-trophy">🏆 {t(save.trophy)}</p>}
-      <ul className="save-bullets">
-        {save.bullets.map((b, i) => (
-          <li key={i}>{t(b)}</li>
-        ))}
-      </ul>
-      {save.tech.length > 0 && (
-        <ul className="save-tech">
-          {save.tech.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-      )}
-      {save.links?.map((l) => (
-        <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-          {t(l.label)}
-        </a>
-      ))}
-      <button type="button" className="back-button" onClick={onBack} autoFocus>
-        {t(content.ui.back)}
-      </button>
-    </article>
+    <section className="save-screen">
+      <div className="save-info">
+        <p className="ps-text">{content.cards[card].slot}</p>
+        <h2 className="ps-title">{t(save.title)}</h2>
+        <p className="ps-text">{save.dates}</p>
+        {save.tech.length > 0 && <p className="ps-text ps-sub">{save.tech.join(' · ')}</p>}
+        {save.trophy && <p className="ps-text save-trophy">{t(save.trophy)}</p>}
+
+        <button type="button" className="ps-option" aria-current="true" aria-expanded={details} onClick={() => dispatch({ type: 'select' })}>
+          {t(content.ui.details)}
+        </button>
+
+        {details && (
+          <div className="save-details">
+            <p>{t(save.summary)}</p>
+            <ul>
+              {save.bullets.map((b, i) => (
+                <li key={i}>{t(b)}</li>
+              ))}
+            </ul>
+            {save.links?.map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                {t(l.label)}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+      <KeyHints items={['enter', 'back']} dispatch={dispatch} />
+    </section>
   )
 }

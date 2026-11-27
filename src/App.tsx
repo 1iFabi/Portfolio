@@ -1,13 +1,14 @@
-import { lazy, Suspense, useEffect, useReducer, useState } from 'react'
+import { lazy, Suspense, useEffect, useReducer, useState, type CSSProperties } from 'react'
 import { playBootSound } from './audio/bootSound'
+import { content } from './content'
 import { LanguageProvider } from './i18n'
 import { BootIntro } from './screens/BootIntro'
-import { StartScreen } from './screens/StartScreen'
-import { content } from './content'
-import { Browser } from './screens/Browser'
+import { Browser, Cards } from './screens/Browser'
 import { MainMenu } from './screens/MainMenu'
 import { SaveDetail } from './screens/SaveDetail'
 import { Settings } from './screens/Settings'
+import { StartScreen } from './screens/StartScreen'
+import { VersionScreen } from './screens/VersionScreen'
 import { initialState, reduce, type Dir } from './state'
 import { hasWebGL, prefersReducedMotion } from './webgl'
 
@@ -35,10 +36,11 @@ function Console() {
       if (e.target instanceof HTMLInputElement) return
       const dir = KEY_DIRS[e.key]
       if (dir) dispatch({ type: 'move', dir })
-      // A focused button already turns Enter into its own click.
-      else if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) return
+      // A focused button or link already turns Enter into its own click.
+      else if (e.key === 'Enter' && (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) return
       else if (e.key === 'Enter' && !e.repeat) dispatch({ type: 'select' })
       else if (e.key === 'Escape' || e.key === 'Backspace') dispatch({ type: 'back' })
+      else if (e.key === 'v' || e.key === 'V') dispatch({ type: 'options' })
       else return
       e.preventDefault()
     }
@@ -51,8 +53,13 @@ function Console() {
     dispatch({ type: 'start' })
   }
 
+  const save = screen.name === 'save' ? findSave(screen.card, screen.saveId) : null
+  const style = save
+    ? ({ '--bg-a': save.bg[0], '--bg-b': save.bg[1], '--bg-c': save.bg[2] } as CSSProperties)
+    : undefined
+
   return (
-    <main className="console" data-screen={screen.name}>
+    <main className="console" data-screen={screen.name} style={style}>
       {webgl && screen.name !== 'start' && (
         <Suspense fallback={null}>
           <Stage screen={screen} reducedMotion={reduced} />
@@ -64,11 +71,13 @@ function Console() {
           <BootIntro onDone={() => dispatch({ type: 'bootDone' })} durationMs={reduced ? 2500 : 7000} />
         )}
         {screen.name === 'menu' && <MainMenu focus={screen.focus} dispatch={dispatch} />}
+        {screen.name === 'version' && <VersionScreen dispatch={dispatch} />}
+        {screen.name === 'cards' && <Cards focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'browser' && <Browser card={screen.card} focus={screen.focus} dispatch={dispatch} />}
-        {screen.name === 'settings' && <Settings focus={screen.focus} dispatch={dispatch} />}
-        {screen.name === 'save' && (
-          <SaveDetail save={findSave(screen.card, screen.saveId)} onBack={() => dispatch({ type: 'back' })} />
+        {screen.name === 'save' && save && (
+          <SaveDetail card={screen.card} save={save} details={screen.details} dispatch={dispatch} />
         )}
+        {screen.name === 'settings' && <Settings page={screen.page} focus={screen.focus} dispatch={dispatch} />}
       </div>
     </main>
   )

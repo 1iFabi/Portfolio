@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import gsap from 'gsap'
 import { useLayoutEffect, useMemo, useRef } from 'react'
+import { glowTexture } from './textures'
 import {
   AdditiveBlending,
   CanvasTexture,
@@ -13,7 +14,7 @@ import {
   SRGBColorSpace,
 } from 'three'
 
-export const CAMERA_HOME: [number, number, number] = [0, 1.2, 12]
+export const CAMERA_HOME: [number, number, number] = [0, 0, 12]
 
 const COLS = 15
 const ROWS = 9
@@ -61,22 +62,6 @@ function grainTexture(): CanvasTexture {
   return tex
 }
 
-/** Soft radial glow for the blue light at the centre. */
-function glowTexture(): CanvasTexture {
-  const size = 128
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const ctx = canvas.getContext('2d')!
-  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  g.addColorStop(0, 'rgba(255,255,255,1)')
-  g.addColorStop(0.15, 'rgba(150,170,255,0.8)')
-  g.addColorStop(0.5, 'rgba(60,80,220,0.25)')
-  g.addColorStop(1, 'rgba(0,0,0,0)')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, size, size)
-  return new CanvasTexture(canvas)
-}
-
 /**
  * Boot sequence inspired by early-2000s console intros: out of the dark, a wall of
  * grainy grey pillars slides into place at different depths while a blue light
@@ -86,7 +71,7 @@ function glowTexture(): CanvasTexture {
 export function BootScene({ seconds }: { seconds: number }) {
   const wall = useMemo(buildWall, [])
   const grain = useMemo(grainTexture, [])
-  const glow = useMemo(glowTexture, [])
+  const glow = useMemo(() => glowTexture(), [])
   const mesh = useRef<InstancedMesh>(null)
   const mat = useRef<MeshStandardMaterial>(null)
   const light = useRef<PointLight>(null)

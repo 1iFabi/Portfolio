@@ -1,97 +1,154 @@
-import { useEffect } from 'react'
-import { content, type Lang } from '../content'
+import { useEffect, useRef, useState } from 'react'
+import { isMuted, setMuted } from '../audio/bootSound'
+import { content, type Localized } from '../content'
 import { useLang } from '../i18n'
-import type { Action } from '../state'
+import { SETTINGS_PAGES, type Action, type SettingsPage } from '../state'
+import { KeyHints, Orbit } from './ui'
 
-const selectable = content.languages.filter((l) => l.selectable)
+type Dispatch = (a: Action) => void
 
-export function Settings({ focus, dispatch }: { focus: number; dispatch: (a: Action) => void }) {
+const TITLES: Record<SettingsPage, Localized> = {
+  main: content.ui.settings,
+  language: content.ui.language,
+  sound: content.ui.sound,
+  hardware: content.ui.hardware,
+  contact: content.ui.contact,
+  about: content.ui.about,
+}
+
+function Row({ label, value, focused, onFocus, onPick }: {
+  label: string
+  value: string
+  focused: boolean
+  onFocus: () => void
+  onPick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className="sys-row ps-row"
+      aria-current={focused ? 'true' : undefined}
+      onPointerMove={onFocus}
+      onClick={onPick}
+    >
+      <span className="sys-label">{label}</span>
+      <span className="sys-value">{value}</span>
+    </button>
+  )
+}
+
+export function Settings({ page, focus, dispatch }: { page: SettingsPage; focus: number; dispatch: Dispatch }) {
   const { t, lang, setLang } = useLang()
+  const [muted, setMutedState] = useState(isMuted)
+  const links = useRef<(HTMLAnchorElement | null)[]>([])
   const { profile, ui } = content
 
-  // Enter on the focused language row applies it (the reducer only tracks focus).
+  const toggleLang = () => setLang(lang === 'en' ? 'es' : 'en')
+  const toggleSound = () => {
+    setMuted(!muted)
+    setMutedState(!muted)
+  }
+
+  // Enter on rows that act in place (the reducer only tracks navigation).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.repeat || e.target instanceof HTMLButtonElement) return
-      const l = selectable[focus]?.selectable
-      if (l) setLang(l)
+      if (e.key !== 'Enter' || e.repeat || e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) return
+      if (page === 'main' && SETTINGS_PAGES[focus] === 'language') toggleLang()
+      else if (page === 'main' && SETTINGS_PAGES[focus] === 'sound') toggleSound()
+      else if (page === 'contact') links.current[focus]?.click()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [focus, setLang])
+  })
+
+  const open = () => dispatch({ type: 'select' })
+
+  const langName = lang === 'en' ? 'English' : 'Español'
+  const mainRows: { label: string; value: string; onPick: () => void }[] = [
+    { label: t(ui.language), value: langName, onPick: toggleLang },
+    { label: t(ui.sound), value: t(muted ? ui.off : ui.on), onPick: toggleSound },
+    { label: t(ui.hardware), value: '›', onPick: open },
+    { label: t(ui.contact), value: '›', onPick: open },
+    { label: t(ui.about), value: '›', onPick: open },
+  ]
+
+  const contactRows = [
+    { label: t(ui.email), text: profile.email, href: `mailto:${profile.email}` },
+    { label: 'GitHub', text: 'GitHub', href: profile.github },
+    { label: 'LinkedIn', text: 'LinkedIn', href: profile.linkedin },
+    { label: 'CV', text: t(ui.cv), href: profile.cvUrl, download: true },
+  ]
 
   return (
-    <section className="settings">
-      <div className="settings-panel">
-        <h2>{t(ui.language)}</h2>
-        <ul className="settings-list">
-          {content.languages.map((l) => {
-            const code = l.selectable as Lang | null
-            const row = selectable.indexOf(l)
-            return (
-              <li key={l.label.en}>
-                <button
-                  type="button"
-                  className="settings-row"
-                  disabled={!code}
-                  aria-pressed={code ? lang === code : undefined}
-                  aria-current={row >= 0 && row === focus ? 'true' : undefined}
-                  onMouseEnter={() => row >= 0 && dispatch({ type: 'focus', index: row })}
-                  onClick={() => code && setLang(code)}
+    <>
+      <div className="sys-screen">
+        <Orbit swirlKey={focus} />
+        <div className="sys-panel">
+          <h2 className="ps-title">{t(TITLES[page])}</h2>
+
+          {page === 'main' && (
+            <div className="sys-table">
+              {mainRows.map((r, i) => (
+                <Row
+                  key={i}
+                  label={r.label}
+                  value={r.value}
+                  focused={focus === i}
+                  onFocus={() => dispatch({ type: 'focus', index: i })}
+                  onPick={() => {
+                    dispatch({ type: 'focus', index: i })
+                    r.onPick()
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          {page === 'about' && (
+            <dl className="sys-table">
+              {[
+                [ui.owner, profile.name],
+                [ui.school, profile.university],
+                [ui.place, profile.location],
+                [ui.version, profile.version],
+              ].map(([label, value]) => (
+                <div key={value as string} className="sys-row">
+                  <dt>{t(label as Localized)}</dt>
+                  <dd>{value as string}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {page === 'hardware' && (
+            <ul className="sys-chips">
+              {content.hardware.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          )}
+
+          {page === 'contact' && (
+            <div className="sys-table">
+              {contactRows.map((r, i) => (
+                <a
+                  key={r.href}
+                  ref={(el) => void (links.current[i] = el)}
+                  className="sys-row ps-row"
+                  aria-current={focus === i ? 'true' : undefined}
+                  href={r.href}
+                  {...(r.download ? { download: true } : { target: '_blank', rel: 'noreferrer' })}
+                  onPointerMove={() => dispatch({ type: 'focus', index: i })}
                 >
-                  <span>{t(l.label)}</span>
-                  <span className="settings-level">{t(l.level)}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+                  <span className="sys-label">{r.label}</span>
+                  <span className="sys-value">{r.text}</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-
-      <div className="settings-panel">
-        <h2>{t(ui.hardware)}</h2>
-        <ul className="save-tech">
-          {content.hardware.map((h) => (
-            <li key={h}>{h}</li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="settings-panel">
-        <h2>{t(ui.info)}</h2>
-        <dl className="settings-info">
-          <dt>{t(ui.owner)}</dt>
-          <dd>{profile.name}</dd>
-          <dt>{t(ui.school)}</dt>
-          <dd>{profile.university}</dd>
-          <dt>{t(ui.place)}</dt>
-          <dd>{profile.location}</dd>
-          <dt>{t(ui.version)}</dt>
-          <dd>{profile.version}</dd>
-        </dl>
-      </div>
-
-      <div className="settings-panel">
-        <h2>{t(ui.contact)}</h2>
-        <ul className="settings-contact">
-          <li>
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-          </li>
-          <li>
-            <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-          </li>
-          <li>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-          </li>
-          <li>
-            <a href={profile.cvUrl} download>{t(ui.downloadCv)}</a>
-          </li>
-        </ul>
-      </div>
-
-      <button type="button" className="back-button" onClick={() => dispatch({ type: 'back' })}>
-        {t(ui.back)}
-      </button>
-    </section>
+      <KeyHints items={page === 'main' || page === 'contact' ? ['enter', 'back'] : ['back']} dispatch={dispatch} />
+    </>
   )
 }
