@@ -1,0 +1,179 @@
+export type Lang = 'en' | 'es'
+export type Localized = Record<Lang, string>
+
+export type Save = {
+  id: string
+  title: Localized
+  dates: string
+  summary: Localized
+  bullets: Localized[]
+  trophy?: Localized
+  tech: string[]
+  links?: { label: Localized; url: string }[]
+  icon: 'helix' | 'heart' | 'server' | 'chalk' | 'cup'
+}
+
+export type Card = { id: 'projects' | 'experience'; name: Localized; saves: Save[] }
+
+const L = (en: string, es: string): Localized => ({ en, es })
+
+const cards: Card[] = [
+  {
+    id: 'projects',
+    name: L('Memory Card 1 · Projects', 'Memory Card 1 · Proyectos'),
+    saves: [
+      {
+        id: 'genomia',
+        title: L('GenomIA', 'GenomIA'),
+        dates: '2025/08 – 2026/01',
+        summary: L(
+          'Full-stack genomics web platform for end users and administrators.',
+          'Plataforma web full-stack de genómica para usuarios finales y administradores.',
+        ),
+        bullets: [
+          L(
+            'Built and deployed the platform with Vite + React on the frontend and Django on the backend.',
+            'Desarrollé y desplegué la plataforma con Vite + React en el frontend y Django en el backend.',
+          ),
+          L(
+            'Real-time data management and processing features for administrators.',
+            'Funciones de gestión y procesamiento de datos en tiempo real para administradores.',
+          ),
+          L(
+            'Worked in Scrum: sprints, dailies and retrospectives with the project stakeholders.',
+            'Trabajo con Scrum: sprints, dailies y retrospectivas con los stakeholders del proyecto.',
+          ),
+        ],
+        trophy: L('Trophy unlocked: ANID IDeA I+D 2026 winner', 'Trofeo desbloqueado: Ganador ANID IDeA I+D 2026'),
+        tech: ['React', 'Vite', 'Django', 'Python', 'TypeScript'],
+        icon: 'helix',
+      },
+      {
+        id: 'kine',
+        title: L('Kine Carrasco', 'Kine Carrasco'),
+        dates: '2026',
+        summary: L(
+          'Freelance landing page for a physiotherapist in Rancagua.',
+          'Landing page freelance para un kinesiólogo en Rancagua.',
+        ),
+        bullets: [
+          L('Designed and built the site end to end for a real client.', 'Diseñé y construí el sitio de principio a fin para un cliente real.'),
+          L('Interactive 3D hero made with Spline.', 'Hero 3D interactivo hecho con Spline.'),
+        ],
+        tech: ['React', 'Vite', 'Tailwind CSS', 'Spline'],
+        icon: 'heart',
+      },
+    ],
+  },
+  {
+    id: 'experience',
+    name: L('Memory Card 2 · Experience', 'Memory Card 2 · Experiencia'),
+    saves: [
+      {
+        id: 'sonda',
+        title: L('Sonda S.A. · Intern', 'Sonda S.A. · Práctica'),
+        dates: '2025/01 – 2025/03',
+        summary: L(
+          'Level complete: 15 servers diagnosed automatically.',
+          'Nivel completado: 15 servidores diagnosticados automáticamente.',
+        ),
+        bullets: [
+          L(
+            'Automated the evaluation and diagnosis of 15 servers with Python, Bash and PowerShell scripts.',
+            'Automaticé la evaluación y diagnóstico de 15 servidores con scripts en Python, Bash y PowerShell.',
+          ),
+          L(
+            'Built an Excel tool connected to a new database with SQL to validate and save records in one click.',
+            'Construí una herramienta en Excel conectada a una base de datos nueva con SQL para validar y guardar registros con un clic.',
+          ),
+          L('Corporate environment following a waterfall methodology.', 'Entorno corporativo con metodología en cascada.'),
+        ],
+        tech: ['Python', 'Bash', 'PowerShell', 'SQL', 'Excel'],
+        icon: 'server',
+      },
+      {
+        id: 'teaching',
+        title: L("Teaching Assistant · Universidad de O'Higgins", "Ayudante de cátedra · Universidad de O'Higgins"),
+        dates: '2025/03 – 2025/12',
+        summary: L('69 students across two courses.', '69 alumnos en dos cursos.'),
+        bullets: [
+          L(
+            'Computer Architecture (2025/08 – 2025/12): taught 27 students CPUs, digital circuits, memory hierarchy and MIPS assembly.',
+            'Arquitectura de Computadores (2025/08 – 2025/12): clases a 27 alumnos sobre CPUs, circuitos digitales, jerarquía de memoria y assembly MIPS.',
+          ),
+          L(
+            'Databases (2025/03 – 2025/07): taught 42 students ER modeling, normalization and complex SQL queries.',
+            'Base de Datos (2025/03 – 2025/07): clases a 42 alumnos sobre modelo ER, normalización y consultas SQL complejas.',
+          ),
+        ],
+        tech: ['MIPS', 'SQL'],
+        icon: 'chalk',
+      },
+      {
+        id: 'starbucks',
+        title: L('Starbucks Machalí · Barista', 'Starbucks Machalí · Barista'),
+        dates: '2023/10 – now',
+        summary: L('Hard mode: rush hour.', 'Modo difícil: horas pico.'),
+        bullets: [
+          L(
+            'Fast-paced workflows under constant pressure, keeping the store standards during peak hours.',
+            'Flujos de trabajo rápidos bajo presión constante, manteniendo los estándares del local en horas pico.',
+          ),
+          L(
+            'Teamwork and assertive communication to coordinate daily tasks.',
+            'Trabajo en equipo y comunicación asertiva para coordinar las tareas diarias.',
+          ),
+        ],
+        tech: [],
+        icon: 'cup',
+      },
+    ],
+  },
+]
+
+export const content = {
+  profile: {
+    name: 'Fabián Ayala Castillo',
+    role: L(
+      'Computer Engineering student · Full-stack developer',
+      'Estudiante de Ing. Civil en Computación · Desarrollador full-stack',
+    ),
+    university: "Universidad de O'Higgins",
+    location: 'Machalí, Chile',
+    version: '2026',
+    email: 'fabiayala2010@hotmail.com',
+    github: 'https://github.com/1iFabi',
+    linkedin: 'https://www.linkedin.com/in/fabian-ayala-c/',
+    cvUrl: '/cv.pdf' as const,
+  },
+  cards,
+  hardware: [
+    'React', 'Vue.js', 'TypeScript', 'JavaScript', 'Python', 'Django REST', 'Laravel',
+    'PHP', 'SQL', 'Tailwind CSS', 'Vite', 'Git', 'Figma', 'Bash',
+  ],
+  languages: [
+    { label: L('English', 'Inglés'), level: L('Advanced (C1)', 'Avanzado (C1)'), selectable: 'en' },
+    { label: L('Spanish', 'Español'), level: L('Native', 'Nativo'), selectable: 'es' },
+    { label: L('Portuguese', 'Portugués'), level: L('Basic', 'Básico'), selectable: null },
+  ] as { label: Localized; level: Localized; selectable: Lang | null }[],
+  ui: {
+    pressStart: L('Press START', 'Presiona START'),
+    browser: L('Browser', 'Explorador'),
+    settings: L('System Settings', 'Configuración del sistema'),
+    language: L('System Language', 'Idioma del sistema'),
+    hardware: L('Hardware', 'Hardware'),
+    info: L('System Information', 'Información del sistema'),
+    contact: L('Contact', 'Contacto'),
+    downloadCv: L('Download CV (PDF)', 'Descargar CV (PDF)'),
+    back: L('Back', 'Volver'),
+    mute: L('Mute sound', 'Silenciar sonido'),
+    unmute: L('Enable sound', 'Activar sonido'),
+    skip: L('Press any key to skip', 'Presiona cualquier tecla para saltar'),
+    version: L('Version', 'Versión'),
+    coffee: L(
+      'You found a hidden latte. +1 energy for the next sprint.',
+      'Encontraste un latte escondido. +1 de energía para el próximo sprint.',
+    ),
+    unavailable: L('Not available', 'No disponible'),
+  },
+}
