@@ -1,7 +1,60 @@
 :root {
   color-scheme: dark;
-  font-family: system-ui, sans-serif;
+  font-family: 'Segoe UI', system-ui, sans-serif;
   background: #000;
   color: #e8eefc;
+  --glow: #8fb8ff;
+  --panel: rgb(10 24 60 / 0.55);
 }
-html, body, #root { margin: 0; height: 100%; }
+
+html, body, #root { margin: 0; height: 100%; overflow: hidden; }
+
+.console { position: relative; height: 100%; }
+
+.stage {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, #0d2459 0%, #06122e 45%, #010208 100%);
+  animation: stage-in 1.2s ease-out;
+}
+
+@keyframes stage-in { from { opacity: 0; } }
+
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+.overlay > * { pointer-events: auto; }
+
+.start-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: #000;
+  color: var(--glow);
+  cursor: pointer;
+  font: inherit;
+}
+
+.start-label {
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+.boot-skip {
+  position: absolute;
+  bottom: 2rem;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  color: rgb(143 184 255 / 0.5);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-label, .stage { animation: none; }
+}
