@@ -99,3 +99,64 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; }
 }
 .menu-option[aria-current='true'] { color: #fff; text-shadow: 0 0 14px var(--glow); }
 :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+
+.browser {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  padding: clamp(1rem, 3vw, 2.2rem);
+  gap: 1rem;
+}
+.browser-head { display: flex; align-items: center; justify-content: center; gap: 1.2rem; }
+.browser-title { margin: 0; font-weight: 300; font-size: clamp(1rem, 2vw, 1.3rem); letter-spacing: 0.12em; }
+.card-arrow {
+  font: inherit; color: var(--glow); background: transparent; border: 0; cursor: pointer; font-size: 1.1rem;
+}
+.card-arrow:disabled { opacity: 0.2; cursor: default; }
+
+.save-list {
+  list-style: none; margin: 0; padding: 0;
+  align-self: end;
+  display: flex; justify-content: center; gap: clamp(0.5rem, 2vw, 1.5rem); flex-wrap: wrap;
+}
+.save-slot {
+  font: inherit; color: rgb(200 216 255 / 0.6); background: var(--panel);
+  border: 1px solid rgb(143 184 255 / 0.2); border-radius: 10px;
+  padding: 0.6rem 1rem; min-width: 11rem; cursor: pointer;
+  display: grid; gap: 0.2rem; text-align: left;
+  transition: border-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+.save-slot[aria-current='true'] { color: #fff; border-color: var(--glow); box-shadow: 0 0 18px rgb(90 140 255 / 0.35); }
+.save-title { font-size: 0.95rem; }
+.save-dates { font-size: 0.75rem; opacity: 0.7; }
+
+.save-info {
+  justify-self: center; max-width: 40rem; text-align: center;
+  display: grid; gap: 0.25rem; font-size: 0.9rem;
+}
+.save-info p { margin: 0; color: rgb(200 216 255 / 0.8); }
+.browser > .back-button { justify-self: start; font-size: 0.8rem; }
+
+.save-detail {
+  position: absolute;
+  top: 50%; right: clamp(1rem, 6vw, 6rem);
+  transform: translateY(-50%);
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100% - 4rem); overflow: auto;
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(143 184 255 / 0.25);
+  border-radius: 14px;
+  padding: 1.5rem 1.8rem;
+}
+.save-detail h2 { margin: 0; font-weight: 400; }
+.save-summary { color: rgb(200 216 255 / 0.85); }
+.save-trophy { color: #ffd77a; }
+.save-bullets { padding-left: 1.1rem; line-height: 1.5; }
+.save-tech { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.save-tech li { font-size: 0.75rem; border: 1px solid rgb(143 184 255 / 0.35); border-radius: 999px; padding: 0.15rem 0.6rem; }
+
+@media (max-width: 640px) {
+  .save-detail { right: 1rem; left: 1rem; width: auto; top: auto; bottom: 1rem; transform: none; max-height: 70%; }
+}

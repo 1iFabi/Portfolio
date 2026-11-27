@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import type { Points } from 'three'
 import type { Screen } from '../state'
 import { BootScene, CAMERA_HOME } from './BootScene'
+import { BrowserScene } from './BrowserScene'
 import { MenuScene } from './MenuScene'
 
 function Particles({ count, still }: { count: number; still: boolean }) {
@@ -55,6 +56,8 @@ export default function Stage({ screen, reducedMotion }: StageProps) {
         <Particles count={particles} still={reducedMotion} />
         {screen.name === 'boot' && <BootScene seconds={reducedMotion ? 2.5 : 7} />}
         {screen.name === 'menu' && <MenuScene focus={screen.focus} still={reducedMotion} />}
+        {screen.name === 'browser' && <BrowserScene card={screen.card} focus={screen.focus} still={reducedMotion} />}
+        {screen.name === 'save' && <BrowserScene card={screen.card} focus={0} openId={screen.saveId} still={reducedMotion} />}
       </Canvas>
     </div>
   )

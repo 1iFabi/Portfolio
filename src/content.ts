@@ -166,6 +166,8 @@ export const content = {
     contact: L('Contact', 'Contacto'),
     downloadCv: L('Download CV (PDF)', 'Descargar CV (PDF)'),
     back: L('Back', 'Volver'),
+    prevCard: L('Previous memory card', 'Memory card anterior'),
+    nextCard: L('Next memory card', 'Memory card siguiente'),
     mute: L('Mute sound', 'Silenciar sonido'),
     unmute: L('Enable sound', 'Activar sonido'),
     skip: L('Press any key to skip', 'Presiona cualquier tecla para saltar'),
