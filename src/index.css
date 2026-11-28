@@ -341,3 +341,7 @@ button, a { font: inherit; color: inherit; }
 .profile-summary-name { font-weight: 700; color: var(--yellow); font-size: 1rem; }
 .profile-summary-role { color: var(--cyan); font-size: 0.8rem; }
 @media (max-width: 700px) { .profile-summary { bottom: 14%; } .profile-summary-name, .profile-summary-role { display: block; } }
+
+/* System Configuration › Skills: same label/value table as Version Information, smaller; one grid so columns line up */
+.skills-table { grid-template-columns: auto minmax(0, 24rem); column-gap: 1.2rem; row-gap: 0.35rem; justify-content: center; max-width: 100%; font-size: clamp(0.85rem, 1.7vw, 1.3rem); }
+.skills-table .sys-row { display: contents; font-size: clamp(0.85rem, 1.7vw, 1.3rem); }

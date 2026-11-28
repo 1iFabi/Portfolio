@@ -213,8 +213,10 @@ export const content = {
   },
   cards,
   hardware: [
-    'React', 'Vue.js', 'TypeScript', 'JavaScript', 'Python', 'Django REST', 'Laravel',
-    'PHP', 'SQL', 'Tailwind CSS', 'Vite', 'Git',
+    { group: L('Frontend', 'Frontend'), items: ['React', 'Vue.js', 'TypeScript', 'JavaScript', 'Tailwind CSS'] },
+    { group: L('Backend', 'Backend'), items: ['Python', 'Django REST', 'Laravel', 'PHP'] },
+    { group: L('Data', 'Datos'), items: ['SQL'] },
+    { group: L('Tools', 'Herramientas'), items: ['Vite', 'Git'] },
   ],
   languages: [
     { label: L('English', 'Inglés'), level: L('Advanced (C1)', 'Avanzado (C1)'), selectable: 'en' },

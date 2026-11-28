@@ -102,3 +102,11 @@ test('la sección de lo que sé se llama Skills, no Hardware', () => {
   expect(screen.getByText('Skills')).toBeInTheDocument()
   expect(screen.queryByText('Hardware')).toBeNull()
 })
+
+test('Skills: agrupadas por categoría, como la tabla de Version Information', () => {
+  setup('skills')
+  expect(screen.getByText('Frontend')).toBeInTheDocument()
+  expect(screen.getByText('Backend')).toBeInTheDocument()
+  expect(screen.getByText('React, Vue.js, TypeScript, JavaScript, Tailwind CSS')).toBeInTheDocument()
+  expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
+})
