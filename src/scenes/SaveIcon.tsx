@@ -1,7 +1,9 @@
-import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
-import type { Group } from 'three'
+import { Billboard } from '@react-three/drei'
+import { useFrame, useLoader } from '@react-three/fiber'
+import { Suspense, useMemo, useRef } from 'react'
+import { CanvasTexture, ImageLoader, SRGBColorSpace, type Group } from 'three'
 import type { Save } from '../content'
+import { PART, tintSkin, uv } from './teeSkin'
 
 const BODY = { color: '#1d3c86', emissive: '#3a7bff', roughness: 0.35, metalness: 0.3 } as const
 const LIGHT = { color: '#dfe8ff', emissive: '#9db9ff', emissiveIntensity: 0.8 } as const
@@ -130,32 +132,62 @@ function Tangerine() {
   )
 }
 
-/** A Tee (the round DDNet character), built from scratch: round body, two oval eyes, two feet. */
+/** My DDNet Tee: the "gatito branco" skin (by Tomate) in my in-game colour, drawn part by part like the game does. */
 function Tee() {
   return (
-    <group position={[0, 0.06, 0]}>
-      <mesh>
-        <sphereGeometry args={[0.42, 32, 24]} />
-        <meshStandardMaterial color="#d6915a" emissive="#5a2e10" emissiveIntensity={0.35} roughness={0.55} />
-      </mesh>
-      {[-0.11, 0.11].map((x) => (
-        <group key={x} position={[x, 0.1, 0.36]} rotation={[0, x * 1.6, 0]}>
-          <mesh scale={[0.75, 1.15, 0.5]}>
-            <sphereGeometry args={[0.1, 16, 12]} />
-            <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.25} />
-          </mesh>
-          <mesh position={[0, -0.01, 0.045]} scale={[0.7, 1.05, 0.5]}>
-            <sphereGeometry args={[0.05, 12, 10]} />
-            <meshStandardMaterial color="#111111" />
-          </mesh>
-        </group>
-      ))}
-      {[-0.17, 0.2].map((x) => (
-        <mesh key={x} position={[x, -0.42, 0.06]} scale={[1.5, 0.75, 0.9]}>
-          <sphereGeometry args={[0.13, 16, 12]} />
-          <meshStandardMaterial color="#8a5532" emissive="#2a1306" emissiveIntensity={0.3} roughness={0.6} />
-        </mesh>
-      ))}
+    <Suspense fallback={null}>
+      <Billboard>
+        <TeeParts />
+      </Billboard>
+    </Suspense>
+  )
+}
+
+const TEE_COLOR: [number, number, number] = [0x77, 0x6b, 0xe4] // in-game value 11448144 (H 246°, S 69%, L 66%)
+const S = 1.05 // the game's BaseSize, in scene units
+
+function TeeParts() {
+  const image = useLoader(ImageLoader, '/skin/gatito-branco.png')
+  const part = useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = image.width
+    c.height = image.height
+    const ctx = c.getContext('2d')!
+    ctx.drawImage(image, 0, 0)
+    const data = ctx.getImageData(0, 0, c.width, c.height)
+    tintSkin(data.data, c.width, c.height, TEE_COLOR)
+    ctx.putImageData(data, 0, 0)
+    const base = new CanvasTexture(c)
+    base.colorSpace = SRGBColorSpace
+    const tex = (region: readonly number[]) => {
+      const t = base.clone()
+      const [ox, oy, rx, ry] = uv(region)
+      t.offset.set(ox, oy)
+      t.repeat.set(rx, ry)
+      t.needsUpdate = true
+      return t
+    }
+    return { body: tex(PART.body), bodyOutline: tex(PART.bodyOutline), foot: tex(PART.foot), footOutline: tex(PART.footOutline), eye: tex(PART.eye) }
+  }, [image])
+  // positions from the game's renderer (64 px BaseSize; y up here): body 4 px up, feet ±7 px and 10 px down, eyes 0.05 up
+  const quad = (key: string, region: keyof typeof part, x: number, y: number, w: number, h: number, order: number, flip = false) => (
+    <mesh key={key} position={[x * S, y * S, order * 0.001]} scale={[w * S * (flip ? -1 : 1), h * S, 1]} renderOrder={order}>
+      <planeGeometry />
+      <meshBasicMaterial map={part[region]} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  )
+  const body = 4 / 64
+  const eyeSep = 0.075
+  return (
+    <group>
+      {quad('bo', 'bodyOutline', 0, body, 1, 1, 1)}
+      {quad('bfo', 'footOutline', -7 / 64, -10 / 64, 1, 0.5, 2)}
+      {quad('ffo', 'footOutline', 7 / 64, -10 / 64, 1, 0.5, 3)}
+      {quad('bf', 'foot', -7 / 64, -10 / 64, 1, 0.5, 4)}
+      {quad('b', 'body', 0, body, 1, 1, 5)}
+      {quad('el', 'eye', -eyeSep, body + 0.05, 0.4, 0.4, 6)}
+      {quad('er', 'eye', eyeSep, body + 0.05, 0.4, 0.4, 7, true)}
+      {quad('ff', 'foot', 7 / 64, -10 / 64, 1, 0.5, 8)}
     </group>
   )
 }
