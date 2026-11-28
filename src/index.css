@@ -109,6 +109,24 @@ button, a { font: inherit; color: inherit; }
   color: #d4d7e2;
   text-shadow: 1px 1px 0 #1a1a1f, 0 0 10px rgb(0 0 0 / 0.85);
 }
+/* ---------- easter egg: red insert-a-disc screen ---------- */
+[data-screen='rsod'] .stage {
+  background: radial-gradient(ellipse at 50% 50%, #3a2224 0%, #24191a 45%, #0c0909 100%);
+  animation: fade-in 2.5s ease-out;
+}
+[data-screen='rsod'] .stage canvas { filter: blur(2.5px); }
+.rsod-text {
+  position: absolute; left: 0; right: 0; top: 50%; margin: 0; transform: translateY(-50%);
+  display: grid; gap: 0.55em; justify-items: center;
+  font-size: clamp(1.3rem, 3.6vw, 2.9rem); font-weight: 500; letter-spacing: 0.07em;
+  color: #f1e9ea; text-shadow: 0 0 14px rgb(255 140 150 / 0.35), 0 1px 2px rgb(0 0 0 / 0.6);
+  pointer-events: none; animation: fade-in 2.5s ease-out;
+}
+.rsod-hint {
+  position: absolute; bottom: 2rem; width: 100%; margin: 0; text-align: center;
+  font-size: 0.8rem; letter-spacing: 0.15em; color: rgb(240 200 205 / 0.4);
+  pointer-events: none; animation: fade-in 1.5s ease-out;
+}
 .boot-skip {
   position: absolute; bottom: 2rem; width: 100%; margin: 0;
   text-align: center; font-size: 0.8rem; letter-spacing: 0.15em;

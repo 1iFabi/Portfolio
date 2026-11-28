@@ -7,6 +7,7 @@ const CHOICE_ROWS: readonly SettingsRow[] = ['language', 'sound', 'contact']
 
 export type Screen =
   | { name: 'start' }
+  | { name: 'rsod' } // easter egg: the red "insert a disc" screen, as if the boot failed
   | { name: 'boot' }
   | { name: 'menu'; focus: 0 | 1 }
   | { name: 'version' }
@@ -18,7 +19,7 @@ export type Screen =
 export type Dir = 'up' | 'down' | 'left' | 'right'
 
 export type Action =
-  | { type: 'start' }
+  | { type: 'start'; unlucky?: boolean }
   | { type: 'bootDone' }
   | { type: 'move'; dir: Dir }
   | { type: 'focus'; index: number }
@@ -47,7 +48,11 @@ export function reduce(s: Screen, a: Action): Screen {
   switch (s.name) {
     case 'start':
       if (a.type !== 'start') return s
-      return { name: 'boot' }
+      return a.unlucky ? { name: 'rsod' } : { name: 'boot' }
+
+    case 'rsod':
+      // any key "restarts the console", and this time it boots fine
+      return a.type === 'start' ? { name: 'boot' } : s
 
     case 'boot':
       if (a.type !== 'bootDone') return s

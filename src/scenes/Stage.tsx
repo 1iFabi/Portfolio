@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { Action, Screen } from '../state'
 import { BootScene, CAMERA_HOME } from './BootScene'
 import { BrowserScene, CardsScene } from './BrowserScene'
+import { RsodScene } from './RsodScene'
 import { SettingsBackdrop, SettingsCubes } from './SettingsScene'
 
 export type StageProps = { screen: Screen; reducedMotion: boolean; dispatch: (a: Action) => void }
@@ -31,6 +32,7 @@ export default function Stage({ screen, reducedMotion, dispatch }: StageProps) {
             <directionalLight position={[5, -2, 6]} intensity={0.4} />
           </>
         )}
+        {screen.name === 'rsod' && <RsodScene />}
         {screen.name === 'settings' && <SettingsBackdrop still={reducedMotion} />}
         {screen.name === 'cards' && <CardsScene focus={screen.focus} />}
         {screen.name === 'browser' && <BrowserScene key={screen.card} card={screen.card} focus={screen.focus} still={reducedMotion} />}

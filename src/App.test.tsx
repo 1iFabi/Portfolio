@@ -1,8 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
 
 vi.mock('./webgl', () => ({ hasWebGL: () => true, prefersReducedMotion: () => false }))
 vi.mock('./scenes/Stage', () => ({ default: () => <div data-testid="stage" /> }))
+
+// the red-screen easter egg is a dice roll: keep it out of the normal tests
+beforeEach(() => {
+  vi.spyOn(Math, 'random').mockReturnValue(0.5)
+  sessionStorage.clear()
+})
+afterEach(() => vi.restoreAllMocks())
 
 const key = (k: string) => fireEvent.keyDown(window, { key: k })
 const toMenu = () => {
@@ -68,4 +75,17 @@ test('teclado: V en el menú abre Version Information', () => {
   toMenu()
   key('v')
   expect(screen.getByRole('heading', { name: 'Version Information' })).toBeInTheDocument()
+})
+
+test('con mala suerte sale la pantalla roja "inserte un disco"; una tecla reinicia a la intro normal', () => {
+  vi.mocked(Math.random).mockReturnValue(0)
+  vi.useFakeTimers()
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: /press start/i }))
+  expect(onScreen('rsod')).toBeInTheDocument()
+  expect(screen.getByText(/format disc/i)).toBeInTheDocument()
+  act(() => vi.advanceTimersByTime(2000))
+  key('x')
+  expect(onScreen('boot')).toBeInTheDocument()
+  vi.useRealTimers()
 })

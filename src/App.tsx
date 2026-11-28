@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react'
 import { playBackSound, playBootSound, startMenuLoop, stopMenuLoop } from './audio/bootSound'
 import { soundCue } from './audio/cues'
+import { rollRsodNow } from './easter/rsod'
 import { content } from './content'
 import { LanguageProvider } from './i18n'
 import { BootIntro } from './screens/BootIntro'
 import { Browser, Cards } from './screens/Browser'
 import { MainMenu } from './screens/MainMenu'
+import { RedScreen } from './screens/RedScreen'
 import { SaveDetail } from './screens/SaveDetail'
 import { Settings } from './screens/Settings'
 import { StartScreen } from './screens/StartScreen'
@@ -63,6 +65,11 @@ function Console() {
   }, [navigable])
 
   const start = () => {
+    const unlucky = rollRsodNow()
+    if (!unlucky) playBootSound()
+    dispatch({ type: 'start', unlucky })
+  }
+  const restart = () => {
     playBootSound()
     dispatch({ type: 'start' })
   }
@@ -78,6 +85,7 @@ function Console() {
       {screen.name !== 'start' && <div key={screen.name} className="veil" aria-hidden="true" />}
       <div className="overlay">
         {screen.name === 'start' && <StartScreen onStart={start} />}
+        {screen.name === 'rsod' && <RedScreen onRestart={restart} />}
         {screen.name === 'boot' && webgl && (
           <BootIntro onDone={() => dispatch({ type: 'bootDone' })} durationMs={reduced ? 2500 : BOOT_MS} />
         )}

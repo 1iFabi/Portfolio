@@ -85,3 +85,10 @@ test('focus repetido devuelve el mismo objeto (no re-render en cada movimiento d
   const s: Screen = { name: 'menu', focus: 1 }
   expect(reduce(s, { type: 'focus', index: 1 })).toBe(s)
 })
+
+test('con mala suerte, START lleva a la pantalla roja; cualquier tecla "reinicia" y entra la intro normal', () => {
+  const rsod = reduce({ name: 'start' }, { type: 'start', unlucky: true })
+  expect(rsod).toEqual({ name: 'rsod' })
+  expect(reduce(rsod, { type: 'move', dir: 'down' })).toBe(rsod)
+  expect(reduce(rsod, { type: 'start' })).toEqual({ name: 'boot' })
+})
