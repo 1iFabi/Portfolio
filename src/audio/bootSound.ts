@@ -6,16 +6,21 @@ export function isMuted(): boolean {
 
 export function setMuted(m: boolean): void {
   storage.set('muted', m ? '1' : '0')
-  if (m) stopMenuLoop(0.3)
+  if (m) {
+    stopMenuLoop(0.3)
+    stopRsodSound()
+  }
 }
 
-const FILES = { boot: '/audio/boot.mp3', back: '/audio/back.mp3', menu: '/audio/menu-loop.mp3' } as const
+const FILES = { boot: '/audio/boot.mp3', back: '/audio/back.mp3', menu: '/audio/menu-loop.mp3', rsod: '/audio/rsod.mp3' } as const
 type Sound = keyof typeof FILES
 
 let ctx: AudioContext | null = null
 const buffers = new Map<Sound, Promise<AudioBuffer | null>>()
 let loop: { src: AudioBufferSourceNode; gain: GainNode } | null = null
 let loopWanted = false
+let rsod: { src: AudioBufferSourceNode; gain: GainNode } | null = null
+let rsodWanted = false
 
 function audio(): AudioContext | null {
   if (ctx) return ctx
@@ -101,4 +106,35 @@ export function stopMenuLoop(fade = 0.8): void {
   gain.gain.exponentialRampToValueAtTime(0.0001, t + fade)
   src.stop(t + fade + 0.05)
   loop = null
+}
+
+/** Easter egg: the red screen's drone, looping until the visitor "restarts". Called from the START click (a user gesture). */
+export async function playRsodSound(): Promise<void> {
+  if (isMuted()) return
+  rsodWanted = true
+  const c = audio()
+  if (!c) return
+  void c.resume()
+  const buf = await load('rsod')
+  if (!buf || rsod || !rsodWanted) return
+  const src = c.createBufferSource()
+  src.buffer = buf
+  src.loop = true
+  const gain = c.createGain()
+  gain.gain.value = 0.9
+  src.connect(gain).connect(c.destination)
+  src.start()
+  rsod = { src, gain }
+}
+
+export function stopRsodSound(fade = 0.4): void {
+  rsodWanted = false
+  if (!rsod || !ctx) return
+  const { src, gain } = rsod
+  const t = ctx.currentTime
+  gain.gain.cancelScheduledValues(t)
+  gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t)
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + fade)
+  src.stop(t + fade + 0.05)
+  rsod = null
 }

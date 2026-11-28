@@ -1,4 +1,4 @@
-import { isMuted, playBootSound, setMuted } from './bootSound'
+import { isMuted, playBootSound, playRsodSound, setMuted, stopRsodSound } from './bootSound'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -31,4 +31,14 @@ test('silenciado no crea AudioContext', () => {
   setMuted(true)
   playBootSound()
   expect(ctor).not.toHaveBeenCalled()
+})
+
+test('pantalla roja: silenciado no crea AudioContext, y detenerla sin haber sonado no lanza', () => {
+  const ctor = vi.fn()
+  vi.stubGlobal('AudioContext', ctor)
+  setMuted(true)
+  playRsodSound()
+  expect(ctor).not.toHaveBeenCalled()
+  expect(() => stopRsodSound()).not.toThrow()
+  setMuted(false)
 })

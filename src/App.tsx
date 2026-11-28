@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react'
-import { playBackSound, playBootSound, startMenuLoop, stopMenuLoop } from './audio/bootSound'
+import { playBackSound, playBootSound, playRsodSound, startMenuLoop, stopMenuLoop, stopRsodSound } from './audio/bootSound'
 import { soundCue } from './audio/cues'
 import { rollRsodNow } from './easter/rsod'
 import { content } from './content'
@@ -66,10 +66,12 @@ function Console() {
 
   const start = () => {
     const unlucky = rollRsodNow()
-    if (!unlucky) playBootSound()
+    if (unlucky) void playRsodSound()
+    else playBootSound()
     dispatch({ type: 'start', unlucky })
   }
   const restart = () => {
+    stopRsodSound()
     playBootSound()
     dispatch({ type: 'start' })
   }
