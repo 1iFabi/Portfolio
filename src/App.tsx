@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useReducer, useState } from 'react'
-import { playBootSound } from './audio/bootSound'
+import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react'
+import { playBackSound, playBootSound, startMenuLoop, stopMenuLoop } from './audio/bootSound'
+import { soundCue } from './audio/cues'
 import { content } from './content'
 import { LanguageProvider } from './i18n'
 import { BootIntro } from './screens/BootIntro'
@@ -12,6 +13,9 @@ import { VersionScreen } from './screens/VersionScreen'
 import { initialState, reduce, type Dir } from './state'
 import { hasWebGL, prefersReducedMotion } from './webgl'
 
+/** The intro lasts until the boot sound's loud part has faded (its tail rings on into the menu). */
+const BOOT_MS = 8000
+
 const Stage = lazy(() => import('./scenes/Stage'))
 
 
@@ -23,6 +27,17 @@ function Console() {
   const [reduced] = useState(prefersReducedMotion)
 
   // Without WebGL there is no intro to show: go straight to the menu.
+  // Sounds follow screen changes: menu ambience on the menu, the back sound when leaving the Browser.
+  const prevScreen = useRef<string | null>(null)
+  useEffect(() => {
+    if (prevScreen.current === screen.name) return
+    const cue = soundCue(prevScreen.current as Parameters<typeof soundCue>[0], screen.name)
+    prevScreen.current = screen.name
+    if (cue.back) playBackSound()
+    if (cue.loop === 'on') void startMenuLoop(cue.delay)
+    else stopMenuLoop()
+  }, [screen.name])
+
   useEffect(() => {
     if (screen.name === 'boot' && !webgl) dispatch({ type: 'bootDone' })
   }, [screen.name, webgl])
@@ -64,7 +79,7 @@ function Console() {
       <div className="overlay">
         {screen.name === 'start' && <StartScreen onStart={start} />}
         {screen.name === 'boot' && webgl && (
-          <BootIntro onDone={() => dispatch({ type: 'bootDone' })} durationMs={reduced ? 2500 : 7000} />
+          <BootIntro onDone={() => dispatch({ type: 'bootDone' })} durationMs={reduced ? 2500 : BOOT_MS} />
         )}
         {screen.name === 'menu' && <MainMenu focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'version' && <VersionScreen dispatch={dispatch} />}

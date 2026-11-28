@@ -22,7 +22,7 @@ export default function Stage({ screen, reducedMotion, dispatch }: StageProps) {
         {screen.name === 'boot' ? (
           <>
             <fog attach="fog" args={['#000000', 14, 34]} />
-            <BootScene seconds={reducedMotion ? 2.5 : 7} />
+            <BootScene seconds={reducedMotion ? 2.5 : 8} />
           </>
         ) : (
           <>
