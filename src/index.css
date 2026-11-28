@@ -216,6 +216,9 @@ button, a { font: inherit; color: inherit; }
 [data-screen='settings'] .stage { animation: sys-dawn 2s ease-out; }
 /* the purple room lights up after a dark start */
 @keyframes sys-dawn { from { filter: brightness(0.12); } }
+/* soft, out-of-focus burst behind the sharp cubes */
+[data-screen='settings'] .stage > div:first-child canvas { filter: blur(4px); }
+.stage-front { position: absolute !important; inset: 0; }
 [data-screen='settings'] .stage {
   background:
     radial-gradient(circle at 42% 50%, #0c0b1e 0%, #1c1a38 12%, transparent 38%),
@@ -231,12 +234,13 @@ button, a { font: inherit; color: inherit; }
   display: grid; justify-items: center; gap: 0.5rem; text-align: center;
 }
 .sys-option .ps-title { font-size: clamp(1.4rem, 3vw, 2.4rem); }
-.sys-option-label { display: flex; align-items: center; gap: 1rem; }
+/* label centred; the up/down arrows sit at the panel's right edge, like the console */
+.sys-option-label { position: relative; justify-self: stretch; display: flex; justify-content: center; align-items: center; }
 .sys-option-label .ps-option { margin: 0; font-size: clamp(1.3rem, 2.8vw, 2.2rem); }
-.sys-arrows { display: grid; line-height: 0.9; }
+.sys-arrows { position: absolute; right: 0; display: grid; line-height: 0.85; }
 .sys-arrows button {
   border: 0; background: transparent; cursor: pointer; padding: 0 0.2rem;
-  color: #d8d8e8; font-size: 1.15rem; text-shadow: 1px 1px 0 #222;
+  color: #d8d8e8; font-size: 1.5rem; text-shadow: 1px 1px 0 #222;
 }
 .sys-option-value { font-size: clamp(1.3rem, 2.8vw, 2.2rem); }
 .sys-option-value { display: grid; justify-items: center; gap: 0.2rem; }

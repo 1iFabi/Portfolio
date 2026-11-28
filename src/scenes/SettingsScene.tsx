@@ -1,3 +1,4 @@
+import { Environment, Lightformer } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, BoxGeometry, EdgesGeometry, type Group, type Sprite } from 'three'
@@ -6,9 +7,20 @@ import { glowTexture } from './textures'
 /** Centre of the burst as a fraction of the screen. */
 export const BURST = { x: 0.42, y: 0.5 }
 const CRYSTALS = 18
-const CUBES = 5 // one per option
 const OPEN_AT = 1.4 // s: the vertical bundle starts fanning out
 const OPEN_FOR = 2.6
+
+/**
+ * Where the five option cubes sit, relative to the burst centre in units of screen height (+y up):
+ * an inner column of three and an outer column of two, interleaved top to bottom like the console.
+ */
+const CUBE_SLOTS: [number, number][] = [
+  [-0.2, 0.27],
+  [-0.44, 0.13],
+  [-0.2, 0],
+  [-0.44, -0.13],
+  [-0.2, -0.25],
+]
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const ease = (v: number) => 1 - (1 - v) ** 3
@@ -18,31 +30,36 @@ const rnd = (i: number, k: number) => {
   return x - Math.floor(x)
 }
 
+/** Seconds since this scene first rendered (or "fully open" when motion is reduced). */
+function useSceneTime(still: boolean) {
+  const born = useRef<number | null>(null)
+  return (clock: number) => {
+    born.current ??= clock
+    return still ? 99 : clock - born.current
+  }
+}
+
 /** Six-sided glass rod with flat ends; its base sits at the origin and it grows along +y. */
 function Crystal({ len, r, lit }: { len: number; r: number; lit: boolean }) {
-  const mat = (
-    <meshStandardMaterial
-      color={lit ? '#bdf1ff' : '#6f74ea'}
-      emissive={lit ? '#6fd6ff' : '#2c309e'}
-      emissiveIntensity={lit ? 1.2 : 0.55}
-      metalness={0.1}
-      roughness={0.25}
-      flatShading
-      transparent
-      opacity={lit ? 0.95 : 0.7}
-      depthWrite={false}
-    />
-  )
   return (
-    <group>
-      <mesh position={[0, len / 2, 0]}>
-        <cylinderGeometry args={[r, r, len, 6]} />
-        {mat}
-      </mesh>
-    </group>
+    <mesh position={[0, len / 2, 0]}>
+      <cylinderGeometry args={[r, r, len, 6]} />
+      <meshStandardMaterial
+        color={lit ? '#bdf1ff' : '#6f74ea'}
+        emissive={lit ? '#6fd6ff' : '#2c309e'}
+        emissiveIntensity={lit ? 1.2 : 0.55}
+        metalness={0.1}
+        roughness={0.25}
+        flatShading
+        transparent
+        opacity={lit ? 0.95 : 0.7}
+        depthWrite={false}
+      />
+    </mesh>
   )
 }
 
+/** Glass cube with a dark core, polished so it picks up the studio reflections set up in SettingsCubes. */
 function GlassCube({ size, selected, phase, onClick }: { size: number; selected: boolean; phase: number; onClick: () => void }) {
   const ref = useRef<Group>(null)
   const edges = useMemo(() => new EdgesGeometry(new BoxGeometry(size, size, size)), [size])
@@ -62,35 +79,40 @@ function GlassCube({ size, selected, phase, onClick }: { size: number; selected:
       onPointerOut={() => void (document.body.style.cursor = '')}
     >
       <mesh>
+        <boxGeometry args={[size * 0.6, size * 0.6, size * 0.6]} />
+        <meshBasicMaterial color={selected ? '#0a3fb8' : '#15142a'} transparent opacity={0.85} />
+      </mesh>
+      <mesh>
         <boxGeometry args={[size, size, size]} />
-        <meshStandardMaterial
-          color={selected ? '#1f86ff' : '#c4c2ea'}
-          emissive={selected ? '#0b4dff' : '#1a1838'}
-          emissiveIntensity={selected ? 0.9 : 0.4}
-          metalness={0.4}
-          roughness={0.12}
+        <meshPhysicalMaterial
+          color={selected ? '#3a9bff' : '#dcdaf4'}
+          emissive={selected ? '#0b5cff' : '#000000'}
+          emissiveIntensity={selected ? 0.7 : 0}
+          metalness={0.15}
+          roughness={0.04}
+          clearcoat={1}
+          clearcoatRoughness={0.02}
+          envMapIntensity={2.2}
           transparent
-          opacity={selected ? 0.92 : 0.5}
+          opacity={selected ? 0.9 : 0.55}
         />
       </mesh>
       <lineSegments geometry={edges}>
-        <lineBasicMaterial color="#ffffff" transparent opacity={selected ? 0.9 : 0.7} />
+        <lineBasicMaterial color="#ffffff" transparent opacity={0.85} />
       </lineSegments>
     </group>
   )
 }
 
 /**
- * System Configuration backdrop: glass crystals start as a vertical bundle and fan out into a
- * burst around a dark glossy sphere with dots orbiting it; glass cubes fly in on an arc to the left.
- * Clicking a cube opens its option.
+ * System Configuration backdrop (drawn on a blurred layer): glass crystals start as a vertical bundle
+ * and fan out into a burst around a dark glossy sphere with dots orbiting it.
  */
-export function SettingsScene({ focus, onCube, still }: { focus: number; onCube: (i: number) => void; still: boolean }) {
+export function SettingsBackdrop({ still }: { still: boolean }) {
   const { width, height: h } = useThree((s) => s.viewport)
-  const born = useRef<number | null>(null)
+  const time = useSceneTime(still)
   const burst = useRef<Group>(null)
   const crystals = useRef<(Group | null)[]>([])
-  const cubes = useRef<(Group | null)[]>([])
   const dots = useRef<(Sprite | null)[]>([])
   const glow = useMemo(() => glowTexture('rgba(255,255,255,1)', 'rgba(180,230,255,0.85)', 'rgba(60,140,255,0.25)'), [])
 
@@ -111,8 +133,7 @@ export function SettingsScene({ focus, onCube, still }: { focus: number; onCube:
   )
 
   useFrame((state, dt) => {
-    born.current ??= state.clock.elapsedTime
-    const t = still ? 99 : state.clock.elapsedTime - born.current
+    const t = time(state.clock.elapsedTime)
     shards.forEach((s, i) => {
       const g = crystals.current[i]
       if (!g) return
@@ -126,12 +147,6 @@ export function SettingsScene({ focus, onCube, still }: { focus: number; onCube:
       burst.current.rotation.y = 0.9 - 0.55 * open + Math.sin(t * 0.25) * 0.08
       burst.current.rotation.z -= still ? 0 : dt * 0.04 * open
     }
-    cubes.current.forEach((g, i) => {
-      if (!g) return
-      const k = ease(clamp01((t - 0.5 - i * 0.15) / 1.1))
-      g.position.x = g.userData.x - (1 - k) * h * 0.8
-      g.scale.setScalar(k)
-    })
     dots.current.forEach((d, i) => {
       if (!d) return
       // two tilted orbits around the sphere
@@ -153,7 +168,6 @@ export function SettingsScene({ focus, onCube, still }: { focus: number; onCube:
           </group>
         ))}
       </group>
-
       <mesh>
         <sphereGeometry args={[h * 0.09, 32, 24]} />
         <meshStandardMaterial color="#0b0b22" metalness={0.9} roughness={0.15} emissive="#0a1450" emissiveIntensity={0.35} />
@@ -169,18 +183,39 @@ export function SettingsScene({ focus, onCube, still }: { focus: number; onCube:
           <spriteMaterial map={glow} blending={AdditiveBlending} transparent depthWrite={false} />
         </sprite>
       ))}
-
-      {Array.from({ length: CUBES }, (_, i) => {
-        // five cubes top to bottom on the left of the sphere, zigzagging near/far like the console's arc
-        const a = Math.PI * 0.62 + (i / (CUBES - 1)) * Math.PI * 0.76
-        const r = h * (i % 2 ? 0.42 : 0.24)
-        const x = Math.cos(a) * r
-        return (
-          <group key={i} ref={(g) => void (cubes.current[i] = g)} userData={{ x }} position={[x, Math.sin(a) * r, h * 0.15]} scale={0}>
-            <GlassCube size={h * 0.085} selected={i === focus} phase={i * 1.7} onClick={() => onCube(i)} />
-          </group>
-        )
-      })}
     </group>
+  )
+}
+
+/** The five option cubes, sharp and reflective on their own layer in front of the blurred backdrop. Clicking one opens its option. */
+export function SettingsCubes({ focus, onCube, still }: { focus: number; onCube: (i: number) => void; still: boolean }) {
+  const { width, height: h } = useThree((s) => s.viewport)
+  const time = useSceneTime(still)
+  const cubes = useRef<(Group | null)[]>([])
+  useFrame((state) => {
+    const t = time(state.clock.elapsedTime)
+    cubes.current.forEach((g, i) => {
+      if (!g) return
+      const k = ease(clamp01((t - 0.5 - i * 0.15) / 1.1))
+      g.position.x = g.userData.x - (1 - k) * h * 0.8
+      g.scale.setScalar(k)
+    })
+  })
+  return (
+    <>
+      {/* soft light panels rendered once into a small reflection map (no image files) */}
+      <Environment resolution={64}>
+        <Lightformer form="rect" intensity={3} position={[0, 5, 2]} scale={[10, 2, 1]} rotation={[Math.PI / 2, 0, 0]} />
+        <Lightformer form="rect" intensity={2} color="#b8b4ff" position={[-5, 0, 3]} scale={[2, 8, 1]} rotation={[0, Math.PI / 2, 0]} />
+        <Lightformer form="rect" intensity={1.5} color="#9ad8ff" position={[5, -1, 3]} scale={[2, 6, 1]} rotation={[0, -Math.PI / 2, 0]} />
+      </Environment>
+      <group position={[(BURST.x - 0.5) * width, (0.5 - BURST.y) * h, 0]}>
+        {CUBE_SLOTS.map(([cx, cy], i) => (
+          <group key={i} ref={(g) => void (cubes.current[i] = g)} userData={{ x: cx * h }} position={[cx * h, cy * h, h * 0.1]} scale={0}>
+            <GlassCube size={h * 0.1} selected={i === focus} phase={i * 1.7} onClick={() => onCube(i)} />
+          </group>
+        ))}
+      </group>
+    </>
   )
 }

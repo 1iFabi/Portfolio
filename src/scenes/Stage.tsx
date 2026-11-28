@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { Action, Screen } from '../state'
 import { BootScene, CAMERA_HOME } from './BootScene'
 import { BrowserScene, CardsScene } from './BrowserScene'
-import { SettingsScene } from './SettingsScene'
+import { SettingsBackdrop, SettingsCubes } from './SettingsScene'
 
 export type StageProps = { screen: Screen; reducedMotion: boolean; dispatch: (a: Action) => void }
 
@@ -31,17 +31,19 @@ export default function Stage({ screen, reducedMotion, dispatch }: StageProps) {
             <directionalLight position={[5, -2, 6]} intensity={0.4} />
           </>
         )}
-        {screen.name === 'settings' && (
-          <SettingsScene
-            focus={screen.focus}
-            still={reducedMotion}
-            onCube={(i) => dispatch({ type: 'focus', index: i })}
-          />
-        )}
+        {screen.name === 'settings' && <SettingsBackdrop still={reducedMotion} />}
         {screen.name === 'cards' && <CardsScene focus={screen.focus} />}
         {screen.name === 'browser' && <BrowserScene key={screen.card} card={screen.card} focus={screen.focus} still={reducedMotion} />}
         {screen.name === 'save' && <BrowserScene card={screen.card} focus={0} openId={screen.saveId} still={reducedMotion} />}
       </Canvas>
+      {/* System Configuration: the cubes get their own sharp layer over the blurred burst */}
+      {screen.name === 'settings' && (
+        <Canvas className="stage-front" dpr={[0.75, maxDpr]} camera={{ position: [...CAMERA_HOME], fov: 50 }} gl={{ antialias: true, alpha: true }}>
+          <ambientLight intensity={0.6} />
+          <directionalLight position={[-4, 6, 8]} intensity={1.4} />
+          <SettingsCubes focus={screen.focus} still={reducedMotion} onCube={(i) => dispatch({ type: 'focus', index: i })} />
+        </Canvas>
+      )}
     </div>
   )
 }
