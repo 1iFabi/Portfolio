@@ -11,6 +11,7 @@ import {
   Object3D,
   type PointLight,
   type Sprite,
+  type SpriteMaterial,
   SRGBColorSpace,
 } from 'three'
 
@@ -60,6 +61,38 @@ function grainTexture(): CanvasTexture {
   const tex = new CanvasTexture(canvas)
   tex.colorSpace = SRGBColorSpace
   return tex
+}
+
+const LIGHT_COLORS = ['rgba(120,255,150,0.9)', 'rgba(120,160,255,0.9)', 'rgba(255,110,110,0.9)', 'rgba(255,230,110,0.9)', 'rgba(220,140,255,0.9)']
+const fade = (u: number, a: number, b: number) => Math.min(1, Math.max(0, (u - a) / (b - a)))
+
+/** Small coloured lights circling through the pillars, like the console intro's (timed on an 8 s design, scaled to `seconds`). */
+function BootLights({ seconds }: { seconds: number }) {
+  const sprites = useRef<(Sprite | null)[]>([])
+  const born = useRef<number | null>(null)
+  const textures = useMemo(() => LIGHT_COLORS.map((c) => glowTexture(c.replace('0.9)', '1)'), c, c.replace('0.9)', '0)'))), [])
+  useFrame((state) => {
+    born.current ??= state.clock.elapsedTime
+    const u = ((state.clock.elapsedTime - born.current) / seconds) * 8
+    const alpha = fade(u, 1.6, 2.6) * (1 - fade(u, 5.4, 6.3))
+    sprites.current.forEach((sp, i) => {
+      if (!sp) return
+      // each light on its own tilted ellipse around the centre, at its own speed
+      const a = u * (0.9 + i * 0.17) + i * 1.26
+      const r = 2.6 + (i % 3) * 1.1
+      sp.position.set(0.5 + Math.cos(a) * r, 0.3 + Math.sin(a) * r * 0.55 * (i % 2 ? 1 : -1), 1.6 + Math.sin(a * 1.3 + i) * 1.2)
+      ;(sp.material as SpriteMaterial).opacity = alpha
+    })
+  })
+  return (
+    <>
+      {textures.map((map, i) => (
+        <sprite key={i} ref={(sp) => void (sprites.current[i] = sp)} scale={[1.15, 1.15, 1]}>
+          <spriteMaterial map={map} blending={AdditiveBlending} transparent opacity={0} depthWrite={false} />
+        </sprite>
+      ))}
+    </>
+  )
 }
 
 /**
@@ -143,6 +176,7 @@ export function BootScene({ seconds }: { seconds: number }) {
       <sprite ref={sprite} position={[0.5, 0.3, 2.5]} scale={[0.1, 0.1, 1]}>
         <spriteMaterial map={glow} blending={AdditiveBlending} transparent opacity={0.75} depthWrite={false} />
       </sprite>
+      <BootLights seconds={seconds} />
     </group>
   )
 }
