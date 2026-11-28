@@ -169,6 +169,11 @@ export const content = {
       'Estudiante de Ing. Civil en Computación · Desarrollador full-stack',
     ),
     tagline: L('Full Stack Developer', 'Desarrollador Full Stack'),
+    /** The "Resumen Profesional" of the CV (public/cv.pdf). */
+    summary: L(
+      'I am a final-year Computer Engineering student interested in software development, system optimization and data analysis. I stand out for my adaptability, communication and teamwork, strengthened through university teaching and collaborative projects. I am looking for a professional role where I can bring responsibility, keep learning in real environments and help build efficient technology solutions.',
+      'Estudiante de último año de Ingeniería Civil en Computación con interés en el desarrollo de software, la optimización de sistemas y el análisis de datos. Me destaco por mi capacidad de adaptación, comunicación y trabajo en equipo, cualidades fortalecidas a través de la docencia universitaria y la colaboración en proyectos. Busco un trabajo profesional donde pueda aportar responsabilidad, seguir aprendiendo en entornos reales y colaborar en la creación de soluciones tecnológicas eficientes.',
+    ),
     university: "Universidad de O'Higgins",
     location: 'Machalí, Chile',
     version: '2026',
@@ -232,6 +237,7 @@ export const content = {
     nextOption: L('Next option', 'Opción siguiente'),
     display: L('Display', 'Pantalla'),
     secrets: L('Secrets', 'Secretos'),
+    summary: L('Professional summary', 'Resumen profesional'),
     devSteps: L('{n} clicks away from being a developer…', 'Estás a {n} clicks de ser desarrollador…'),
     devUnlocked: L('Developer mode unlocked', 'Modo desarrollador desbloqueado'),
     devTaunt: L(

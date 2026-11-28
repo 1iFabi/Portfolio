@@ -53,8 +53,30 @@ export function Cards({ focus, dispatch }: { focus: 0 | 1; dispatch: Dispatch })
         labels={VISIBLE_CARDS.map((c) => `${c.slot} · ${t(c.name)}`)}
         dispatch={dispatch}
       />
+      <ProfileSummary />
       <KeyHints items={['enter', 'back']} dispatch={dispatch} />
     </section>
+  )
+}
+
+/** Who I am, from the CV: open on arrival, folds down to its title. */
+function ProfileSummary() {
+  const { t } = useLang()
+  // on phones it would cover the cards, so there it starts folded
+  const [open, setOpen] = useState(() => !window.matchMedia?.('(max-width: 700px)').matches)
+  return (
+    <aside className="profile-summary">
+      <button type="button" className="secrets-count" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {t(content.ui.summary)} {open ? '▾' : '▸'}
+      </button>
+      {open && (
+        <div className="profile-summary-body">
+          <p className="profile-summary-name">{content.profile.name}</p>
+          <p className="profile-summary-role">{t(content.profile.role)}</p>
+          <p className="profile-summary-text">{t(content.profile.summary)}</p>
+        </div>
+      )}
+    </aside>
   )
 }
 

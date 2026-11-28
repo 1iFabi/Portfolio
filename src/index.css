@@ -327,3 +327,16 @@ button, a { font: inherit; color: inherit; }
 .secrets-list li.got { color: #f2f2f2; }
 .secrets-list li.got .secrets-box { color: var(--cyan); }
 .secrets-list small { display: block; font-size: 0.78rem; opacity: 0.75; }
+
+/* ---------- Browser: foldable professional summary ---------- */
+.profile-summary { position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%); width: min(50rem, 88vw); display: grid; justify-items: start; gap: 0.4rem; z-index: 2; }
+.profile-summary-body {
+  background: rgb(0 0 0 / 0.45); border: 1px solid rgb(255 255 255 / 0.12); border-radius: 10px;
+  padding: 0.7rem 1.1rem; font-size: 0.82rem; line-height: 1.45; color: #e8e8e8;
+}
+.profile-summary-body p { margin: 0 0 0.3rem; }
+.profile-summary-name, .profile-summary-role { display: inline; margin-right: 0.8rem !important; }
+.profile-summary-text { margin: 0.3rem 0 0 !important; }
+.profile-summary-name { font-weight: 700; color: var(--yellow); font-size: 1rem; }
+.profile-summary-role { color: var(--cyan); font-size: 0.8rem; }
+@media (max-width: 700px) { .profile-summary { bottom: 14%; } .profile-summary-name, .profile-summary-role { display: block; } }
