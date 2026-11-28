@@ -29,7 +29,7 @@ test('menú: up/down entre Browser y System Configuration', () => {
 
 test('menú: select abre las memory cards o la configuración; options abre Version', () => {
   expect(reduce({ name: 'menu', focus: 0 }, { type: 'select' })).toEqual({ name: 'cards', focus: 0 })
-  expect(reduce({ name: 'menu', focus: 1 }, { type: 'select' })).toEqual({ name: 'settings', focus: 0, choosing: false })
+  expect(reduce({ name: 'menu', focus: 1 }, { type: 'select' })).toEqual({ name: 'settings', focus: 0, choosing: false, display: false })
   expect(reduce({ name: 'menu', focus: 0 }, { type: 'options' })).toEqual({ name: 'version' })
   expect(reduce({ name: 'version' }, { type: 'back' })).toEqual({ name: 'menu', focus: 0 })
 })
@@ -56,13 +56,13 @@ test('browser select abre la partida; select en la partida alterna Details; back
 })
 
 test('settings: una opción a la vez; ↑↓ recorre todas las filas y back vuelve al menú', () => {
-  const s: Screen = { name: 'settings', focus: 0, choosing: false }
+  const s: Screen = { name: 'settings', focus: 0, choosing: false, display: false }
   expect(go(s, ...Array(30).fill({ type: 'move', dir: 'down' }))).toEqual({ ...s, focus: SETTINGS_ROWS.length - 1 })
   expect(reduce(s, { type: 'back' })).toEqual({ name: 'menu', focus: 1 })
 })
 
 test('settings: Enter en Language/Sound abre la elección; Enter o back la cierran; ↑↓ no se mueven mientras elige', () => {
-  const lang: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('language'), choosing: false }
+  const lang: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('language'), choosing: false, display: false }
   const choosing = reduce(lang, { type: 'select' })
   expect(choosing).toEqual({ ...lang, choosing: true })
   expect(reduce(choosing, { type: 'move', dir: 'down' })).toBe(choosing)
@@ -75,9 +75,9 @@ test('settings: cinco opciones, como los cinco cubos', () => {
 })
 
 test('settings: Enter en Perfil no cambia el estado; en Contacto abre la elección de enlace', () => {
-  const about: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('about'), choosing: false }
+  const about: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('about'), choosing: false, display: false }
   expect(reduce(about, { type: 'select' })).toBe(about)
-  const contact: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('contact'), choosing: false }
+  const contact: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('contact'), choosing: false, display: false }
   expect(reduce(contact, { type: 'select' })).toEqual({ ...contact, choosing: true })
 })
 
@@ -91,4 +91,12 @@ test('con mala suerte, START lleva a la pantalla roja; cualquier tecla "reinicia
   expect(rsod).toEqual({ name: 'rsod' })
   expect(reduce(rsod, { type: 'move', dir: 'down' })).toBe(rsod)
   expect(reduce(rsod, { type: 'start' })).toEqual({ name: 'boot' })
+})
+
+test('Display oculta el texto y deja ver la animación; Display, Back o Enter vuelven al texto', () => {
+  const s: Screen = { name: 'settings', focus: 2, choosing: false, display: false }
+  const shown = reduce(s, { type: 'display' })
+  expect(shown).toEqual({ ...s, display: true })
+  expect(reduce(shown, { type: 'move', dir: 'down' })).toBe(shown)
+  for (const type of ['display', 'back', 'select'] as const) expect(reduce(shown, { type })).toEqual(s)
 })

@@ -77,7 +77,7 @@ function Console() {
   }
 
   return (
-    <main className="console" data-screen={screen.name}>
+    <main className="console" data-screen={screen.name} data-display={screen.name === 'settings' && screen.display ? '' : undefined}>
       {webgl && screen.name !== 'start' && (
         <Suspense fallback={null}>
           <Stage screen={screen} reducedMotion={reduced} dispatch={dispatch} />
@@ -103,7 +103,7 @@ function Console() {
             dispatch={dispatch}
           />
         )}
-        {screen.name === 'settings' && <Settings focus={screen.focus} choosing={screen.choosing} dispatch={dispatch} />}
+        {screen.name === 'settings' && <Settings focus={screen.focus} choosing={screen.choosing} display={screen.display} dispatch={dispatch} />}
       </div>
     </main>
   )

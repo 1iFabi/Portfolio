@@ -4,11 +4,11 @@ import { SETTINGS_ROWS, type SettingsRow } from '../state'
 import { Settings } from './Settings'
 import { VersionScreen } from './VersionScreen'
 
-const setup = (row: SettingsRow = 'language', choosing = false) => {
+const setup = (row: SettingsRow = 'language', choosing = false, display = false) => {
   const dispatch = vi.fn()
   const view = render(
     <LanguageProvider>
-      <Settings focus={SETTINGS_ROWS.indexOf(row)} choosing={choosing} dispatch={dispatch} />
+      <Settings focus={SETTINGS_ROWS.indexOf(row)} choosing={choosing} display={display} dispatch={dispatch} />
     </LanguageProvider>,
   )
   return { dispatch, ...view }
@@ -78,14 +78,17 @@ test('VersionScreen: título y filas de versión', () => {
   expect(screen.getByText('three.js r187')).toBeInTheDocument()
 })
 
-test('□ Display (tecla D o clic) oculta el texto para ver la animación; otra vez lo muestra', () => {
-  const { container } = setup()
+test('□ Display (tecla D o clic) pide ver la animación; en modo Display solo quedan fecha, hora y □ Display', () => {
+  const { container, dispatch } = setup()
   expect(container.querySelector('.key-hint img[src="/icons/square.png"]')).toBeInTheDocument()
   fireEvent.keyDown(window, { key: 'd' })
+  expect(dispatch).toHaveBeenCalledWith({ type: 'display' })
+  cleanup()
+  const shown = setup('language', false, true)
   expect(screen.queryByRole('heading', { name: 'System Configuration' })).toBeNull()
-  expect(screen.getByRole('button', { name: /Display/ })).toBeInTheDocument()
+  expect(shown.container.querySelector('.sys-date')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: /Display/ }))
-  expect(screen.getByRole('heading', { name: 'System Configuration' })).toBeInTheDocument()
+  expect(shown.dispatch).toHaveBeenCalledWith({ type: 'display' })
 })
 
 test('las ayudas usan los íconos: × Enter y ○ Back', () => {

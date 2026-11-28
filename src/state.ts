@@ -14,7 +14,7 @@ export type Screen =
   | { name: 'cards'; focus: 0 | 1 }
   | { name: 'browser'; card: 0 | 1; focus: number }
   | { name: 'save'; card: 0 | 1; saveId: string; details: boolean }
-  | { name: 'settings'; focus: number; choosing: boolean }
+  | { name: 'settings'; focus: number; choosing: boolean; display: boolean }
 
 export type Dir = 'up' | 'down' | 'left' | 'right'
 
@@ -26,6 +26,7 @@ export type Action =
   | { type: 'select' }
   | { type: 'back' }
   | { type: 'options' }
+  | { type: 'display' }
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max))
 const step = (dir: Dir) => (dir === 'down' || dir === 'right' ? 1 : -1)
@@ -61,7 +62,7 @@ export function reduce(s: Screen, a: Action): Screen {
     case 'menu': {
       const f = nextFocus(s.focus, 2, a)
       if (f !== null) return withFocus(s, f as 0 | 1)
-      if (a.type === 'select') return s.focus === 0 ? { name: 'cards', focus: 0 } : { name: 'settings', focus: 0, choosing: false }
+      if (a.type === 'select') return s.focus === 0 ? { name: 'cards', focus: 0 } : { name: 'settings', focus: 0, choosing: false, display: false }
       if (a.type === 'options') return { name: 'version' }
       return s
     }
@@ -97,6 +98,9 @@ export function reduce(s: Screen, a: Action): Screen {
       }
 
     case 'settings': {
+      // Display: only the animation is on screen; Display, Back or Enter bring the text back
+      if (s.display) return a.type === 'display' || a.type === 'back' || a.type === 'select' ? { ...s, display: false } : s
+      if (a.type === 'display') return { ...s, display: true, choosing: false }
       if (s.choosing) return a.type === 'select' || a.type === 'back' ? { ...s, choosing: false } : s
       const f = nextFocus(s.focus, SETTINGS_ROWS.length, a)
       if (f !== null) return withFocus(s, f)

@@ -23,11 +23,10 @@ function useClock(locale: string) {
 }
 
 /** System Configuration: one option at a time, over the burst of glass crystals and cubes the Stage draws. */
-export function Settings({ focus, choosing, dispatch }: { focus: number; choosing: boolean; dispatch: Dispatch }) {
+export function Settings({ focus, choosing, display, dispatch }: { focus: number; choosing: boolean; display: boolean; dispatch: Dispatch }) {
   const { t, lang, setLang } = useLang()
   const [muted, setMutedState] = useState(isMuted)
   const [linkIndex, setLinkIndex] = useState(0)
-  const [hidden, setHidden] = useState(false) // Display: hide the text to watch the animation
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const { profile, ui } = content
   const clock = useClock(lang === 'en' ? 'en-US' : 'es-CL')
@@ -91,7 +90,7 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
   // Keys that act inside the option (the reducer only tracks which option and whether we are choosing).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.key === 'd' || e.key === 'D') && !e.repeat) setHidden((v) => !v)
+      if ((e.key === 'd' || e.key === 'D') && !e.repeat) dispatch({ type: 'display' })
       if (!choosing) return
       const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
       if (key === 'contact') {
@@ -117,14 +116,14 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
       : row.choices.names[row.choices.current]
     : row.value
 
-  const toggleDisplay = () => setHidden((v) => !v)
+  const toggleDisplay = () => dispatch({ type: 'display' })
   const corners = (
     <>
       <p className="ps-text sys-date">{clock.date}</p>
       <p className="ps-text sys-time">{clock.time}</p>
     </>
   )
-  if (hidden)
+  if (display)
     return (
       <>
         {corners}

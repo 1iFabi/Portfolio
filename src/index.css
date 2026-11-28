@@ -245,7 +245,8 @@ button, a { font: inherit; color: inherit; }
 /* the purple room lights up after a dark start */
 @keyframes sys-dawn { from { filter: brightness(0.12); } }
 /* soft, out-of-focus burst behind the sharp cubes */
-[data-screen='settings'] .stage > div:first-child canvas { filter: blur(4px); }
+[data-screen='settings'] .stage > div:first-child canvas { filter: blur(4px); transition: filter 0.8s; }
+[data-display] .stage > div:first-child canvas { filter: none; }
 .stage-front { position: absolute !important; inset: 0; }
 [data-screen='settings'] .stage {
   background:

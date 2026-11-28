@@ -33,13 +33,13 @@ export default function Stage({ screen, reducedMotion, dispatch }: StageProps) {
           </>
         )}
         {screen.name === 'rsod' && <RsodScene />}
-        {screen.name === 'settings' && <SettingsBackdrop still={reducedMotion} />}
+        {screen.name === 'settings' && <SettingsBackdrop still={reducedMotion} display={screen.display} />}
         {screen.name === 'cards' && <CardsScene focus={screen.focus} />}
         {screen.name === 'browser' && <BrowserScene key={screen.card} card={screen.card} focus={screen.focus} still={reducedMotion} />}
         {screen.name === 'save' && <BrowserScene card={screen.card} focus={0} openId={screen.saveId} still={reducedMotion} />}
       </Canvas>
       {/* System Configuration: the cubes get their own sharp layer over the blurred burst */}
-      {screen.name === 'settings' && (
+      {screen.name === 'settings' && !screen.display && (
         <Canvas className="stage-front" dpr={[0.75, maxDpr]} camera={{ position: [...CAMERA_HOME], fov: 50 }} gl={{ antialias: true, alpha: true }}>
           <ambientLight intensity={0.6} />
           <directionalLight position={[-4, 6, 8]} intensity={1.4} />
