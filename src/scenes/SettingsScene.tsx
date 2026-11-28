@@ -139,7 +139,8 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
   const burst = useRef<Group>(null)
   const crystals = useRef<(Group | null)[]>([])
   const dots = useRef<(Sprite | null)[]>([])
-  const facing = useRef(0) // 0 = tilted (menu), 1 = facing us (Display)
+  const facing = useRef(0) // 0 = tilted (menu), 1 = Display view
+  const inDisplay = useRef(0) // seconds spent in Display
   const glow = useMemo(() => glowTexture('rgba(255,255,255,1)', 'rgba(190,230,255,0.9)', 'rgba(70,150,255,0.3)'), [])
 
   const shards = useMemo(
@@ -181,6 +182,8 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
     const t = time(state.clock.elapsedTime)
     facing.current += ((display ? 1 : 0) - facing.current) * Math.min(1, dt * 2.5)
     const f = facing.current
+    // Display: the burst swings to a side view, then keeps turning slowly until it faces us (and beyond)
+    inDisplay.current = display ? inDisplay.current + dt : 0
     shards.forEach((s, i) => {
       const g = crystals.current[i]
       if (!g) return
@@ -193,11 +196,12 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
     if (burst.current) {
       const open = ease(clamp01((t - OPEN_AT) / (OPEN_FOR + 0.6)))
       const tilted = 0.9 - 0.55 * open + Math.sin(t * 0.25) * 0.08
-      burst.current.rotation.y = tilted * (1 - f) + Math.sin(t * 0.2) * 0.04 * f
+      const orbit = Math.PI / 2 + (still ? Math.PI / 2 : inDisplay.current * 0.28)
+      burst.current.rotation.y = tilted * (1 - f) + orbit * f
       burst.current.rotation.x = 0.2 * (1 - f)
       burst.current.rotation.z -= still ? 0 : dt * 0.04 * open
     }
-    if (root.current) root.current.position.x = ((BURST.x + (0.5 - BURST.x) * f) - 0.5) * width
+    if (root.current) root.current.position.x = ((BURST.x + 0.04 * f) - 0.5) * width
     const pos = curve.geometry.getAttribute('position') as BufferAttribute
     const col = curve.geometry.getAttribute('color') as BufferAttribute
     const lights = Array.from({ length: LIGHTS }, (_, i) => lightS(i, t))
@@ -258,17 +262,22 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
 }
 
 /** The five option cubes, sharp and reflective on their own layer in front of the blurred backdrop. Clicking one opens its option. */
-export function SettingsCubes({ focus, onCube, still }: { focus: number; onCube: (i: number) => void; still: boolean }) {
+export function SettingsCubes({ focus, onCube, still, display }: { focus: number; onCube: (i: number) => void; still: boolean; display: boolean }) {
   const { width, height: h } = useThree((s) => s.viewport)
   const time = useSceneTime(still)
   const cubes = useRef<(Group | null)[]>([])
-  useFrame((state) => {
+  const away = useRef(0) // 0 = in place, 1 = flown off into the distance (Display)
+  useFrame((state, dt) => {
     const t = time(state.clock.elapsedTime)
+    // like the console: on Display the cubes shrink away to the upper left; coming back they grow in from there
+    away.current = clamp01(away.current + (display ? dt / 0.6 : -dt / 0.9))
     cubes.current.forEach((g, i) => {
       if (!g) return
       const k = ease(clamp01((t - 0.5 - i * 0.15) / 1.1))
-      g.position.x = g.userData.x - (1 - k) * h * 0.8
-      g.scale.setScalar(k)
+      const a = ease(clamp01(away.current * 1.4 - (CUBE_SLOTS.length - 1 - i) * 0.1))
+      g.position.set(g.userData.x - (1 - k) * h * 0.8 - a * h * 0.35, g.userData.y + a * h * 0.4, h * 0.1 - a * h * 2.5)
+      g.scale.setScalar(k * (1 - a))
+      g.visible = a < 0.99
     })
   })
   return (
@@ -281,7 +290,7 @@ export function SettingsCubes({ focus, onCube, still }: { focus: number; onCube:
       </Environment>
       <group position={[(BURST.x - 0.5) * width, (0.5 - BURST.y) * h, 0]}>
         {CUBE_SLOTS.map(([cx, cy], i) => (
-          <group key={i} ref={(g) => void (cubes.current[i] = g)} userData={{ x: cx * h }} position={[cx * h, cy * h, h * 0.1]} scale={0}>
+          <group key={i} ref={(g) => void (cubes.current[i] = g)} userData={{ x: cx * h, y: cy * h }} position={[cx * h, cy * h, h * 0.1]} scale={0}>
             <GlassCube size={h * 0.1} selected={i === focus} phase={i * 1.7} onClick={() => onCube(i)} />
           </group>
         ))}

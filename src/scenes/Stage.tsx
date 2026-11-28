@@ -39,11 +39,11 @@ export default function Stage({ screen, reducedMotion, dispatch }: StageProps) {
         {screen.name === 'save' && <BrowserScene card={screen.card} focus={0} openId={screen.saveId} still={reducedMotion} />}
       </Canvas>
       {/* System Configuration: the cubes get their own sharp layer over the blurred burst */}
-      {screen.name === 'settings' && !screen.display && (
+      {screen.name === 'settings' && (
         <Canvas className="stage-front" dpr={[0.75, maxDpr]} camera={{ position: [...CAMERA_HOME], fov: 50 }} gl={{ antialias: true, alpha: true }}>
           <ambientLight intensity={0.6} />
           <directionalLight position={[-4, 6, 8]} intensity={1.4} />
-          <SettingsCubes focus={screen.focus} still={reducedMotion} onCube={(i) => dispatch({ type: 'focus', index: i })} />
+          <SettingsCubes focus={screen.focus} still={reducedMotion} display={screen.display}onCube={(i) => dispatch({ type: 'focus', index: i })} />
         </Canvas>
       )}
     </div>
