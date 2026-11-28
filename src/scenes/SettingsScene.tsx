@@ -1,13 +1,25 @@
 import { Environment, Lightformer } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { AdditiveBlending, BoxGeometry, CylinderGeometry, EdgesGeometry, type Group, type Sprite } from 'three'
+import {
+  AdditiveBlending,
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  CylinderGeometry,
+  EdgesGeometry,
+  type Group,
+  Line,
+  LineBasicMaterial,
+  type Sprite,
+} from 'three'
+import { lightPos, LIGHTS, trailSeconds } from './globePath'
 import { glowTexture } from './textures'
 
 /** Centre of the burst as a fraction of the screen. */
 export const BURST = { x: 0.42, y: 0.5 }
 const CRYSTALS = 14
-const MERIDIANS = 5
+const TRAIL = 48 // points per light trail
 const OPEN_AT = 1.4 // s: the vertical bundle starts fanning out
 const OPEN_FOR = 2.6
 
@@ -113,7 +125,7 @@ function GlassCube({ size, selected, phase, onClick }: { size: number; selected:
 
 /**
  * System Configuration backdrop: blue glass crystals start as a vertical bundle and fan out into a
- * burst around a wire globe whose meridians turn while points of light run along them.
+ * burst around lights that trace abstract, ever-changing circles (see globePath).
  * Display turns the burst to face the camera (and the CSS drops the blur).
  */
 export function SettingsBackdrop({ still, display }: { still: boolean; display: boolean }) {
@@ -122,7 +134,6 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
   const root = useRef<Group>(null)
   const burst = useRef<Group>(null)
   const crystals = useRef<(Group | null)[]>([])
-  const meridians = useRef<Group>(null)
   const dots = useRef<(Sprite | null)[]>([])
   const facing = useRef(0) // 0 = tilted (menu), 1 = facing us (Display)
   const glow = useMemo(() => glowTexture('rgba(255,255,255,1)', 'rgba(190,230,255,0.9)', 'rgba(70,150,255,0.3)'), [])
@@ -143,6 +154,22 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
     [h],
   )
   const R = h * 0.12 // globe radius
+  // one fading line per light, redrawn every frame from where the light just was
+  const trails = useMemo(
+    () =>
+      Array.from({ length: LIGHTS }, () => {
+        const geo = new BufferGeometry()
+        geo.setAttribute('position', new BufferAttribute(new Float32Array(TRAIL * 3), 3))
+        const col = new Float32Array(TRAIL * 3)
+        for (let k = 0; k < TRAIL; k++) {
+          const fade = (1 - k / (TRAIL - 1)) ** 1.5
+          col.set([0.3 * fade, 0.55 * fade, 1 * fade], k * 3)
+        }
+        geo.setAttribute('color', new BufferAttribute(col, 3))
+        return new Line(geo, new LineBasicMaterial({ vertexColors: true, blending: AdditiveBlending, transparent: true, depthWrite: false }))
+      }),
+    [],
+  )
 
   useFrame((state, dt) => {
     const t = time(state.clock.elapsedTime)
@@ -165,15 +192,16 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
       burst.current.rotation.z -= still ? 0 : dt * 0.04 * open
     }
     if (root.current) root.current.position.x = ((BURST.x + (0.5 - BURST.x) * f) - 0.5) * width
-    if (meridians.current) meridians.current.rotation.y = still ? 0.6 : t * 0.7
-    const turn = meridians.current?.rotation.y ?? 0
-    dots.current.forEach((d, i) => {
-      if (!d) return
-      // each light runs along its own meridian (or the outer ring), at its own pace
-      const m = i % 4 === 3 ? 0 : turn + (i % MERIDIANS) * (Math.PI / MERIDIANS)
-      const a = t * (0.8 + rnd(i, 7) * 0.9) * (i % 2 ? 1 : -1) + rnd(i, 8) * 6.28
-      const x = Math.cos(a) * R
-      d.position.set(x * Math.cos(m), Math.sin(a) * R, -x * Math.sin(m) + h * 0.01)
+    trails.forEach((line, i) => {
+      const pos = line.geometry.getAttribute('position') as BufferAttribute
+      const span = trailSeconds(t, i)
+      for (let k = 0; k < TRAIL; k++) {
+        const [x, y, z] = lightPos(i, t - (k / (TRAIL - 1)) * span)
+        pos.setXYZ(k, x * R, y * R, z * R + h * 0.01)
+      }
+      pos.needsUpdate = true
+      const d = dots.current[i]
+      if (d) d.position.set(pos.getX(0), pos.getY(0), pos.getZ(0))
     })
   })
 
@@ -192,24 +220,10 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
         <sphereGeometry args={[R * 0.95, 32, 24]} />
         <meshBasicMaterial color="#05061a" transparent opacity={0.22} depthWrite={false} />
       </mesh>
-      {/* outer ring facing us, a tilted equator, and meridians turning around the vertical axis */}
-      <mesh>
-        <torusGeometry args={[R, h * 0.0022, 6, 96]} />
-        <meshBasicMaterial color="#6fb8ff" transparent opacity={0.8} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2 - 0.35, 0, 0]}>
-        <torusGeometry args={[R, h * 0.0016, 6, 96]} />
-        <meshBasicMaterial color="#4f8fff" transparent opacity={0.45} />
-      </mesh>
-      <group ref={meridians}>
-        {Array.from({ length: MERIDIANS }, (_, k) => (
-          <mesh key={k} rotation={[0, (k * Math.PI) / MERIDIANS, 0]}>
-            <torusGeometry args={[R, h * 0.0014, 6, 96]} />
-            <meshBasicMaterial color="#4f8fff" transparent opacity={0.4} />
-          </mesh>
-        ))}
-      </group>
-      {Array.from({ length: 8 }, (_, i) => (
+      {trails.map((line, i) => (
+        <primitive key={i} object={line} />
+      ))}
+      {Array.from({ length: LIGHTS }, (_, i) => (
         <sprite key={i} ref={(d) => void (dots.current[i] = d)} scale={[h * 0.075, h * 0.075, 1]}>
           <spriteMaterial map={glow} blending={AdditiveBlending} transparent depthWrite={false} />
         </sprite>
