@@ -1,3 +1,4 @@
+import { RoundedBox } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, type Group } from 'three'
@@ -38,31 +39,47 @@ function PopIn({ delay, children }: { delay: number; children: React.ReactNode }
   )
 }
 
+/** Memory card: a near-square dark grey shell, lighter top strip with a notch, a groove and a bottom band; when selected a white light shines from the middle of its face. */
 function MemoryCard({ focused }: { focused: boolean }) {
   const ref = useRef<Group>(null)
+  const light = useMemo(() => glowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.75)', 'rgba(220,225,255,0.12)'), [])
   useFrame((state) => {
     if (ref.current) ref.current.rotation.y = focused ? Math.sin(state.clock.elapsedTime * 1.2) * 0.25 : 0
   })
+  const face = 0.111 // just in front of the shell's front face
   return (
     <group ref={ref}>
-      {focused && <Glow scale={3.2} />}
-      <mesh>
-        <boxGeometry args={[1.2, 1.4, 0.22]} />
-        <meshStandardMaterial color="#26272b" roughness={0.45} metalness={0.35} />
+      {focused && <Glow scale={2.6} />}
+      <RoundedBox args={[1.3, 1.2, 0.22]} radius={0.05} smoothness={3}>
+        <meshStandardMaterial color="#50535a" roughness={0.35} metalness={0.4} />
+      </RoundedBox>
+      {/* lighter top strip with the notch in its middle */}
+      <mesh position={[0, 0.42, face]}>
+        <planeGeometry args={[1.2, 0.26]} />
+        <meshStandardMaterial color="#6c7078" roughness={0.4} metalness={0.3} />
       </mesh>
-      <mesh position={[0, -0.28, 0.115]}>
-        <boxGeometry args={[0.96, 0.5, 0.01]} />
-        <meshStandardMaterial color="#3a3c42" roughness={0.6} />
+      <mesh position={[0, 0.555, face + 0.001]}>
+        <planeGeometry args={[0.22, 0.05]} />
+        <meshBasicMaterial color="#1a1b1e" />
       </mesh>
-      <mesh position={[0, 0.62, 0.05]}>
-        <boxGeometry args={[0.7, 0.06, 0.2]} />
-        <meshStandardMaterial color="#1b1c1f" />
+      {/* groove across the face */}
+      <mesh position={[0, 0.05, face]}>
+        <planeGeometry args={[1.2, 0.025]} />
+        <meshBasicMaterial color="#1e1f22" />
+      </mesh>
+      {/* darker bottom band */}
+      <mesh position={[0, -0.42, face]}>
+        <planeGeometry args={[1.2, 0.22]} />
+        <meshStandardMaterial color="#3a3c41" roughness={0.5} metalness={0.3} />
+      </mesh>
+      <mesh position={[0, -0.3, face + 0.001]}>
+        <planeGeometry args={[1.2, 0.015]} />
+        <meshBasicMaterial color="#6a6d74" />
       </mesh>
       {focused && (
-        <mesh position={[0, -0.28, 0.13]}>
-          <planeGeometry args={[0.6, 0.3]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.85} />
-        </mesh>
+        <sprite position={[0, 0.02, 0.2]} scale={[1.45, 1.15, 1]}>
+          <spriteMaterial map={light} blending={AdditiveBlending} transparent depthWrite={false} />
+        </sprite>
       )}
     </group>
   )
