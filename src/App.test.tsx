@@ -56,7 +56,9 @@ test('teclado: Browser → card → partida → Details → volver con el mismo 
 test('teclado: en configuración, Enter y → sobre Language cambian a español', () => {
   toMenu()
   key('ArrowDown')
-  key('Enter') // open System Configuration
+  key('Enter') // open System Configuration: About comes first
+  expect(screen.getByRole('button', { name: 'About' })).toBeInTheDocument()
+  for (let i = 0; i < 3; i++) key('ArrowDown') // About → Skills → Contact → Language
   key('Enter') // choose language
   key('ArrowRight')
   expect(screen.getByRole('heading', { name: 'Configuración del sistema' })).toBeInTheDocument()

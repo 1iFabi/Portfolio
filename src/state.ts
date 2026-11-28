@@ -1,7 +1,7 @@
 import { content } from './content'
 
 /** The five options of System Configuration (one glass cube each), shown one at a time. Language, sound and contact open a left/right choice. */
-export const SETTINGS_ROWS = ['language', 'sound', 'about', 'skills', 'contact'] as const
+export const SETTINGS_ROWS = ['about', 'skills', 'contact', 'language', 'sound'] as const
 export type SettingsRow = (typeof SETTINGS_ROWS)[number]
 const CHOICE_ROWS: readonly SettingsRow[] = ['language', 'sound', 'contact']
 

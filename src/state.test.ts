@@ -71,7 +71,7 @@ test('settings: Enter en Language/Sound abre la elección; Enter o back la cierr
 })
 
 test('settings: cinco opciones, como los cinco cubos', () => {
-  expect(SETTINGS_ROWS).toEqual(['language', 'sound', 'about', 'skills', 'contact'])
+  expect(SETTINGS_ROWS).toEqual(['about', 'skills', 'contact', 'language', 'sound'])
 })
 
 test('settings: Enter en Perfil no cambia el estado; en Contacto abre la elección de enlace', () => {
