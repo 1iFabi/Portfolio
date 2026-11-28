@@ -10,11 +10,12 @@ export type Save = {
   trophy?: Localized
   tech: string[]
   links?: { label: Localized; url: string }[]
-  icon: 'helix' | 'heart' | 'server' | 'chalk' | 'cup'
+  icon: 'helix' | 'heart' | 'server' | 'chalk' | 'cup' | 'tee'
   /** Three CSS colours for the save's background gradient. */
 }
 
-export type Card = { id: 'projects' | 'experience'; slot: string; name: Localized; saves: Save[] }
+/** `secret` cards stay off the memory-card list; only the arrow code on the main menu opens them. */
+export type Card = { id: 'projects' | 'experience' | 'ddnet'; slot: string; name: Localized; saves: Save[]; secret?: boolean }
 
 const L = (en: string, es: string): Localized => ({ en, es })
 
@@ -132,7 +133,33 @@ const cards: Card[] = [
       },
     ],
   },
+  {
+    id: 'ddnet',
+    slot: 'Memory Card 3',
+    name: L('Favorite game', 'Juego favorito'),
+    secret: true,
+    saves: [
+      {
+        id: 'ddnet',
+        title: L('DDNet', 'DDNet'),
+        dates: 'DDraceNetwork',
+        summary: L(
+          'My favorite game: a cooperative platformer where a team of Tees hooks, jumps and freezes its way through hard maps.',
+          'Mi juego favorito: un plataformas cooperativo donde un equipo de Tees se engancha, salta y se congela para pasar mapas difíciles.',
+        ),
+        bullets: [],
+        tech: [],
+        links: [{ label: L('My player profile', 'Mi perfil de jugador'), url: 'https://ddnet.org/players/Elsa-32-Cowea/' }],
+        icon: 'tee',
+      },
+    ],
+  },
 ]
+
+/** The cards on the memory-card list (the secret one is reached only through the arrow code). */
+export const VISIBLE_CARDS = cards.filter((c) => !c.secret)
+/** Index of the secret DDNet card in content.cards. */
+export const SECRET_CARD = cards.findIndex((c) => c.secret)
 
 export const content = {
   profile: {

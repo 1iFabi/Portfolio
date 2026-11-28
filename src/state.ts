@@ -1,4 +1,4 @@
-import { content } from './content'
+import { content, SECRET_CARD, VISIBLE_CARDS } from './content'
 
 /** The five options of System Configuration (one glass cube each), shown one at a time. Language, sound and contact open a left/right choice. */
 export const SETTINGS_ROWS = ['about', 'skills', 'contact', 'language', 'sound'] as const
@@ -12,8 +12,8 @@ export type Screen =
   | { name: 'menu'; focus: 0 | 1 }
   | { name: 'version' }
   | { name: 'cards'; focus: 0 | 1 }
-  | { name: 'browser'; card: 0 | 1; focus: number }
-  | { name: 'save'; card: 0 | 1; saveId: string; details: boolean }
+  | { name: 'browser'; card: number; focus: number }
+  | { name: 'save'; card: number; saveId: string; details: boolean }
   | { name: 'settings'; focus: number; choosing: boolean; display: boolean }
 
 export type Dir = 'up' | 'down' | 'left' | 'right'
@@ -27,6 +27,7 @@ export type Action =
   | { type: 'back' }
   | { type: 'options' }
   | { type: 'display' }
+  | { type: 'secret' } // the arrow code on the main menu
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max))
 const step = (dir: Dir) => (dir === 'down' || dir === 'right' ? 1 : -1)
@@ -64,6 +65,7 @@ export function reduce(s: Screen, a: Action): Screen {
       if (f !== null) return withFocus(s, f as 0 | 1)
       if (a.type === 'select') return s.focus === 0 ? { name: 'cards', focus: 0 } : { name: 'settings', focus: 0, choosing: false, display: false }
       if (a.type === 'options') return { name: 'version' }
+      if (a.type === 'secret') return { name: 'browser', card: SECRET_CARD, focus: 0 }
       return s
     }
 
@@ -71,7 +73,7 @@ export function reduce(s: Screen, a: Action): Screen {
       return a.type === 'back' ? { name: 'menu', focus: 0 } : s
 
     case 'cards': {
-      const f = nextFocus(s.focus, content.cards.length, a)
+      const f = nextFocus(s.focus, VISIBLE_CARDS.length, a)
       if (f !== null) return withFocus(s, f as 0 | 1)
       if (a.type === 'select') return { name: 'browser', card: s.focus, focus: 0 }
       if (a.type === 'back') return { name: 'menu', focus: 0 }
@@ -83,7 +85,7 @@ export function reduce(s: Screen, a: Action): Screen {
       const f = nextFocus(s.focus, saves.length, a)
       if (f !== null) return withFocus(s, f)
       if (a.type === 'select') return { name: 'save', card: s.card, saveId: saves[s.focus].id, details: false }
-      if (a.type === 'back') return { name: 'cards', focus: s.card }
+      if (a.type === 'back') return s.card === SECRET_CARD ? { name: 'menu', focus: 0 } : { name: 'cards', focus: s.card as 0 | 1 }
       return s
     }
 

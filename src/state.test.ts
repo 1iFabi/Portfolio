@@ -100,3 +100,10 @@ test('Display oculta el texto y deja ver la animación; Display, Back o Enter vu
   expect(reduce(shown, { type: 'move', dir: 'down' })).toBe(shown)
   for (const type of ['display', 'back', 'select'] as const) expect(reduce(shown, { type })).toEqual(s)
 })
+
+test('secreto: desde el menú abre la Memory Card 3 (DDNet); Back vuelve al menú, y la lista de tarjetas sigue mostrando solo dos', () => {
+  const secret = reduce({ name: 'menu', focus: 0 }, { type: 'secret' })
+  expect(secret).toEqual({ name: 'browser', card: 2, focus: 0 })
+  expect(reduce(secret, { type: 'back' })).toEqual({ name: 'menu', focus: 0 })
+  expect(reduce({ name: 'cards', focus: 1 }, { type: 'move', dir: 'right' })).toEqual({ name: 'cards', focus: 1 })
+})

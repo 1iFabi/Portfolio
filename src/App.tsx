@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react'
 import { playBackSound, playBootSound, playRsodSound, startMenuLoop, stopMenuLoop, stopRsodSound } from './audio/bootSound'
 import { soundCue } from './audio/cues'
+import { konamiHit } from './easter/konami'
 import { rollRsodNow } from './easter/rsod'
 import { content } from './content'
 import { LanguageProvider } from './i18n'
@@ -48,8 +49,15 @@ function Console() {
   const navigable = screen.name !== 'start' && screen.name !== 'boot'
   useEffect(() => {
     if (!navigable) return
+    const recent: string[] = [] // last keys, for the secret arrow code
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return
+      recent.push(e.key)
+      if (recent.length > 12) recent.shift()
+      if (konamiHit(recent)) {
+        recent.length = 0
+        dispatch({ type: 'secret' }) // only the main menu reacts to it
+      }
       const dir = KEY_DIRS[e.key]
       if (dir) dispatch({ type: 'move', dir })
       // A focused button or link already turns Enter into its own click.

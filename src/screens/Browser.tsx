@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { content } from '../content'
+import { content, VISIBLE_CARDS } from '../content'
 import { useLang } from '../i18n'
 import { slotX, SLOTS, type SlotKind } from '../layout'
 import type { Action } from '../state'
@@ -37,7 +37,7 @@ function Slots({ kind, focus, labels, dispatch }: {
 
 export function Cards({ focus, dispatch }: { focus: 0 | 1; dispatch: Dispatch }) {
   const { t } = useLang()
-  const current = content.cards[focus]
+  const current = VISIBLE_CARDS[focus]
   return (
     <section className="grey-screen">
       <header className="grey-head">
@@ -50,7 +50,7 @@ export function Cards({ focus, dispatch }: { focus: 0 | 1; dispatch: Dispatch })
       <Slots
         kind="cards"
         focus={focus}
-        labels={content.cards.map((c) => `${c.slot} · ${t(c.name)}`)}
+        labels={VISIBLE_CARDS.map((c) => `${c.slot} · ${t(c.name)}`)}
         dispatch={dispatch}
       />
       <KeyHints items={['enter', 'back']} dispatch={dispatch} />
@@ -60,7 +60,7 @@ export function Cards({ focus, dispatch }: { focus: 0 | 1; dispatch: Dispatch })
 
 const LOADING_MS = 1400
 
-export function Browser({ card, focus, dispatch }: { card: 0 | 1; focus: number; dispatch: Dispatch }) {
+export function Browser({ card, focus, dispatch }: { card: number; focus: number; dispatch: Dispatch }) {
   const { t } = useLang()
   const current = content.cards[card]
   const focused = current.saves[focus]

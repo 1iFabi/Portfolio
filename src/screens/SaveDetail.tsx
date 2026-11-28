@@ -4,7 +4,7 @@ import type { Action } from '../state'
 import { KeyHints } from './ui'
 
 export function SaveDetail({ card, save, details, dispatch }: {
-  card: 0 | 1
+  card: number
   save: Save
   details: boolean
   dispatch: (a: Action) => void

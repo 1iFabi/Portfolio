@@ -89,3 +89,10 @@ test('con mala suerte sale la pantalla roja "inserte un disco"; una tecla reinic
   expect(onScreen('boot')).toBeInTheDocument()
   vi.useRealTimers()
 })
+
+test('código Konami con flechas en el menú: aparece la tarjeta secreta de DDNet con el enlace al perfil', () => {
+  toMenu()
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight']) key(k)
+  expect(onScreen('browser')).toBeInTheDocument()
+  expect(screen.getAllByText(/DDNet/).length).toBeGreaterThan(0)
+})

@@ -110,7 +110,37 @@ function Cup() {
   )
 }
 
-const SHAPES: Record<Save['icon'], () => React.JSX.Element> = { helix: Helix, heart: Heart, server: Server, chalk: Chalk, cup: Cup }
+/** A Tee (the round DDNet character), built from scratch: round body, two oval eyes, two feet. */
+function Tee() {
+  return (
+    <group position={[0, 0.06, 0]}>
+      <mesh>
+        <sphereGeometry args={[0.42, 32, 24]} />
+        <meshStandardMaterial color="#d6915a" emissive="#5a2e10" emissiveIntensity={0.35} roughness={0.55} />
+      </mesh>
+      {[-0.11, 0.11].map((x) => (
+        <group key={x} position={[x, 0.1, 0.36]} rotation={[0, x * 1.6, 0]}>
+          <mesh scale={[0.75, 1.15, 0.5]}>
+            <sphereGeometry args={[0.1, 16, 12]} />
+            <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.25} />
+          </mesh>
+          <mesh position={[0, -0.01, 0.045]} scale={[0.7, 1.05, 0.5]}>
+            <sphereGeometry args={[0.05, 12, 10]} />
+            <meshStandardMaterial color="#111111" />
+          </mesh>
+        </group>
+      ))}
+      {[-0.17, 0.2].map((x) => (
+        <mesh key={x} position={[x, -0.42, 0.06]} scale={[1.5, 0.75, 0.9]}>
+          <sphereGeometry args={[0.13, 16, 12]} />
+          <meshStandardMaterial color="#8a5532" emissive="#2a1306" emissiveIntensity={0.3} roughness={0.6} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+const SHAPES: Record<Save['icon'], () => React.JSX.Element> = { helix: Helix, heart: Heart, server: Server, chalk: Chalk, cup: Cup, tee: Tee }
 
 export function SaveIcon({ kind, focused, still }: { kind: Save['icon']; focused: boolean; still: boolean }) {
   const ref = useRef<Group>(null)

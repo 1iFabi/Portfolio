@@ -23,7 +23,8 @@ test('no hay teléfonos en el contenido', () => {
 })
 
 test('cards en orden: projects = [genomia, kine], experience = [sonda, teaching, starbucks]', () => {
-  expect(content.cards.map((c) => c.id)).toEqual(['projects', 'experience'])
+  expect(content.cards.map((c) => c.id)).toEqual(['projects', 'experience', 'ddnet'])
+  expect(content.cards.filter((c) => !c.secret).map((c) => c.id)).toEqual(['projects', 'experience'])
   expect(content.cards[0].saves.map((s) => s.id)).toEqual(['genomia', 'kine'])
   expect(content.cards[1].saves.map((s) => s.id)).toEqual(['sonda', 'teaching', 'starbucks'])
 })

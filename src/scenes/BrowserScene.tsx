@@ -2,7 +2,7 @@ import { RoundedBox } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, type Group } from 'three'
-import { content } from '../content'
+import { content, VISIBLE_CARDS } from '../content'
 import { slotX, SLOTS, type SlotKind } from '../layout'
 import { SaveIcon } from './SaveIcon'
 import { glowTexture } from './textures'
@@ -95,10 +95,10 @@ function CardSlot({ i, n, focused }: { i: number; n: number; focused: boolean })
 }
 
 export function CardsScene({ focus }: { focus: number }) {
-  const n = content.cards.length
+  const n = VISIBLE_CARDS.length
   return (
     <>
-      {content.cards.map((c, i) => (
+      {VISIBLE_CARDS.map((c, i) => (
         <CardSlot key={c.id} i={i} n={n} focused={i === focus} />
       ))}
     </>
@@ -118,7 +118,7 @@ function SaveSlot({ i, n, kind, focused, still }: { i: number; n: number; kind: 
 }
 
 /** Save icons of a memory card popping in one by one; or, for an opened save, its icon large on the left. */
-export function BrowserScene({ card, focus, openId, still }: { card: 0 | 1; focus: number; openId?: string; still: boolean }) {
+export function BrowserScene({ card, focus, openId, still }: { card: number; focus: number; openId?: string; still: boolean }) {
   const viewport = useThree((s) => s.viewport)
   const saves = content.cards[card].saves
   if (openId) {
