@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { LanguageProvider } from '../i18n'
 import { MainMenu } from './MainMenu'
 
@@ -41,4 +41,16 @@ test('en español muestra Explorador', () => {
   localStorage.setItem('lang', 'es')
   setup()
   expect(screen.getByRole('button', { name: 'Explorador' })).toBeInTheDocument()
+})
+
+test('contador de secretos: 0/3 al inicio, se abre como checklist y se actualiza al encontrar uno', async () => {
+  const { markFound } = await import('../easter/found')
+  setup()
+  const counter = screen.getByRole('button', { name: /Secrets 0\/3/ })
+  fireEvent.click(counter)
+  expect(screen.getAllByText('???')).toHaveLength(3)
+  act(() => markFound('konami'))
+  expect(screen.getByRole('button', { name: /Secrets 1\/3/ })).toBeInTheDocument()
+  expect(screen.getByText('Secret memory card')).toBeInTheDocument()
+  expect(screen.getAllByText('???')).toHaveLength(2)
 })

@@ -231,6 +231,13 @@ export const content = {
     role: L('Role', 'Rol'),
     nextOption: L('Next option', 'Opción siguiente'),
     display: L('Display', 'Pantalla'),
+    secrets: L('Secrets', 'Secretos'),
+    devSteps: L('{n} clicks away from being a developer…', 'Estás a {n} clicks de ser desarrollador…'),
+    devUnlocked: L('Developer mode unlocked', 'Modo desarrollador desbloqueado'),
+    devTaunt: L(
+      "You just spent 7 clicks of your mouse's lifespan on this. Worth it?",
+      'Acabas de gastar 7 clicks de vida útil de tu mouse en esto. ¿Valió la pena?',
+    ),
     prevOption: L('Previous option', 'Opción anterior'),
     school: L('University', 'Universidad'),
     place: L('Location', 'Ubicación'),

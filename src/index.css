@@ -301,3 +301,29 @@ button, a { font: inherit; color: inherit; }
   .start-label, .stage, .more-arrow { animation: none; }
   .veil { animation-duration: 0.2s; }
 }
+
+/* ---------- easter eggs: version tap target and secrets counter ---------- */
+.sys-dev { border: 0; background: transparent; color: inherit; font: inherit; padding: 0; cursor: default; }
+.sys-dev-msg { min-height: 3.4rem; text-align: center; color: var(--grey-text); font-size: clamp(0.8rem, 1.4vw, 1rem); }
+.sys-dev-msg p { margin: 0 0 0.3rem; }
+.sys-dev-msg .sys-dev-title { color: var(--yellow); font-weight: 700; font-size: clamp(0.95rem, 1.8vw, 1.25rem); }
+
+.secrets { position: absolute; top: 7%; right: 6%; display: grid; justify-items: end; gap: 0.5rem; z-index: 2; }
+.secrets-count {
+  border: 0; background: transparent; cursor: pointer; padding: 0;
+  font-weight: 700; font-size: clamp(0.85rem, 1.5vw, 1.15rem); letter-spacing: 0.06em;
+  color: var(--grey-text);
+  text-shadow: -1px -1px 0 rgb(255 255 255 / 0.35), 1px 1px 2px rgb(0 0 0 / 0.7);
+  transition: color 0.3s;
+}
+.secrets-count[aria-expanded='true'] { color: var(--cyan); }
+.secrets-list {
+  margin: 0; padding: 0.8rem 1rem; list-style: none; display: grid; gap: 0.55rem;
+  min-width: 17rem; max-width: 22rem;
+  background: rgb(0 0 0 / 0.45); border: 1px solid rgb(255 255 255 / 0.12); border-radius: 10px;
+  font-size: 0.9rem; color: var(--grey-text);
+}
+.secrets-list li { display: flex; gap: 0.6rem; align-items: baseline; }
+.secrets-list li.got { color: #f2f2f2; }
+.secrets-list li.got .secrets-box { color: var(--cyan); }
+.secrets-list small { display: block; font-size: 0.78rem; opacity: 0.75; }

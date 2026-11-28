@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react'
 import { playBackSound, playBootSound, playRsodSound, startMenuLoop, stopMenuLoop, stopRsodSound } from './audio/bootSound'
 import { soundCue } from './audio/cues'
+import { markFound } from './easter/found'
 import { konamiHit } from './easter/konami'
 import { rollRsodNow } from './easter/rsod'
 import { content } from './content'
@@ -56,6 +57,7 @@ function Console() {
       if (recent.length > 12) recent.shift()
       if (konamiHit(recent)) {
         recent.length = 0
+        if (prevScreen.current === 'menu') markFound('konami')
         dispatch({ type: 'secret' }) // only the main menu reacts to it
       }
       const dir = KEY_DIRS[e.key]
@@ -74,7 +76,10 @@ function Console() {
 
   const start = () => {
     const unlucky = rollRsodNow()
-    if (unlucky) void playRsodSound()
+    if (unlucky) {
+      markFound('rsod')
+      void playRsodSound()
+    }
     else playBootSound()
     dispatch({ type: 'start', unlucky })
   }

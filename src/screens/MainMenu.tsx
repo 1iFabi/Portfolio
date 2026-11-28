@@ -1,6 +1,7 @@
 import { content } from '../content'
 import { useLang } from '../i18n'
 import type { Action } from '../state'
+import { Secrets } from './Secrets'
 import { KeyHints, Orbit } from './ui'
 
 export function MainMenu({ focus, dispatch }: { focus: 0 | 1; dispatch: (a: Action) => void }) {
@@ -28,6 +29,7 @@ export function MainMenu({ focus, dispatch }: { focus: 0 | 1; dispatch: (a: Acti
           ))}
         </nav>
       </div>
+      <Secrets />
       <KeyHints items={['enter', 'options']} dispatch={dispatch} />
     </>
   )

@@ -83,6 +83,7 @@ test('con mala suerte sale la pantalla roja "inserte un disco"; una tecla reinic
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: /press start/i }))
   expect(onScreen('rsod')).toBeInTheDocument()
+  expect(JSON.parse(localStorage.getItem('eggs') ?? '[]')).toEqual(['rsod'])
   expect(screen.getByText(/format disc/i)).toBeInTheDocument()
   act(() => vi.advanceTimersByTime(2000))
   key('x')
@@ -95,4 +96,10 @@ test('código Konami con flechas en el menú: aparece la tarjeta secreta de DDNe
   for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight']) key(k)
   expect(onScreen('browser')).toBeInTheDocument()
   expect(screen.getAllByText(/DDNet/).length).toBeGreaterThan(0)
+})
+
+test('el código Konami queda anotado como secreto encontrado', () => {
+  toMenu()
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight']) key(k)
+  expect(JSON.parse(localStorage.getItem('eggs') ?? '[]')).toEqual(['konami'])
 })
