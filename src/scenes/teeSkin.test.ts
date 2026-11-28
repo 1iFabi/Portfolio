@@ -16,3 +16,11 @@ test('como DDNet: gris × color; el cuerpo se normaliza a 192, los pies no; negr
   tintSkin(clear, 8, 4, [119, 107, 228])
   expect(px(clear, 6, 1)).toEqual([255, 0, 0, 0])
 })
+
+test('los pies pueden llevar su propio color (blanco = como vienen en la skin)', () => {
+  const d = img([255, 255, 255, 255])
+  tintSkin(d, 8, 4, [119, 107, 228], [255, 255, 255])
+  expect(px(d, 1, 1)).toEqual([90, 81, 172, 255]) // body keeps the colour
+  expect(px(d, 6, 1)).toEqual([255, 255, 255, 255]) // feet stay white
+  expect(px(d, 6, 2)).toEqual([255, 255, 255, 255]) // feet outline too
+})

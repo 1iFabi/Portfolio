@@ -155,7 +155,7 @@ function TeeParts() {
     const ctx = c.getContext('2d')!
     ctx.drawImage(image, 0, 0)
     const data = ctx.getImageData(0, 0, c.width, c.height)
-    tintSkin(data.data, c.width, c.height, TEE_COLOR)
+    tintSkin(data.data, c.width, c.height, TEE_COLOR, [255, 255, 255]) // white feet
     ctx.putImageData(data, 0, 0)
     const base = new CanvasTexture(c)
     base.colorSpace = SRGBColorSpace
