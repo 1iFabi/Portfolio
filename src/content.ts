@@ -180,7 +180,7 @@ export const content = {
   cards,
   hardware: [
     'React', 'Vue.js', 'TypeScript', 'JavaScript', 'Python', 'Django REST', 'Laravel',
-    'PHP', 'SQL', 'Tailwind CSS', 'Vite', 'Git', 'Figma', 'Bash',
+    'PHP', 'SQL', 'Tailwind CSS', 'Vite', 'Git',
   ],
   languages: [
     { label: L('English', 'Inglés'), level: L('Advanced (C1)', 'Avanzado (C1)'), selectable: 'en' },
