@@ -342,6 +342,10 @@ button, a { font: inherit; color: inherit; }
 .profile-summary-role { color: var(--cyan); font-size: 0.8rem; }
 @media (max-width: 700px) { .profile-summary { bottom: 14%; } .profile-summary-name, .profile-summary-role { display: block; } }
 
-/* System Configuration › Skills: same label/value table as Version Information, smaller; one grid so columns line up */
-.skills-table { grid-template-columns: auto minmax(0, 24rem); column-gap: 1.2rem; row-gap: 0.35rem; justify-content: center; max-width: 100%; font-size: clamp(0.85rem, 1.7vw, 1.3rem); }
-.skills-table .sys-row { display: contents; font-size: clamp(0.85rem, 1.7vw, 1.3rem); }
+/* System Configuration › Skills: plain names in three columns, read top to bottom */
+.skills-grid {
+  margin: 0.2rem 0 0; padding: 0; list-style: none;
+  display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: auto;
+  column-gap: clamp(1.4rem, 4vw, 3rem); row-gap: 0.25rem; justify-content: center; text-align: left;
+  font-size: clamp(0.85rem, 1.7vw, 1.3rem); color: #f2f2f2;
+}

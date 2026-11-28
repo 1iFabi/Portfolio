@@ -103,10 +103,10 @@ test('la sección de lo que sé se llama Skills, no Hardware', () => {
   expect(screen.queryByText('Hardware')).toBeNull()
 })
 
-test('Skills: agrupadas por categoría, como la tabla de Version Information', () => {
+test('Skills: solo los nombres en una grilla, sin categorías ni puntos', () => {
   setup('skills')
-  expect(screen.getByText('Frontend')).toBeInTheDocument()
-  expect(screen.getByText('Backend')).toBeInTheDocument()
-  expect(screen.getByText('React, Vue.js, TypeScript, JavaScript, Tailwind CSS')).toBeInTheDocument()
+  const items = screen.getAllByRole('listitem').map((li) => li.textContent)
+  expect(items).toEqual(['React', 'Vue.js', 'TypeScript', 'JavaScript', 'Python', 'Django REST', 'Laravel', 'PHP', 'SQL', 'Git', 'Vite', 'Tailwind CSS'])
+  expect(screen.queryByText('Frontend')).not.toBeInTheDocument()
   expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
 })

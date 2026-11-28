@@ -67,14 +67,11 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
     skills: {
       label: t(ui.hardware),
       value: (
-        <dl className="sys-table skills-table">
-          {content.hardware.map((g) => (
-            <div key={g.items[0]} className="sys-row">
-              <dt>{t(g.group)}</dt>
-              <dd>{g.items.join(', ')}</dd>
-            </div>
+        <ul className="skills-grid">
+          {content.hardware.map((name) => (
+            <li key={name}>{name}</li>
           ))}
-        </dl>
+        </ul>
       ),
     },
     contact: {
