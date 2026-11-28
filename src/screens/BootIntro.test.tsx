@@ -45,3 +45,8 @@ test('la intro muestra el nombre de Fabián', () => {
   setup()
   expect(screen.getByText('Fabián Ayala Castillo')).toBeInTheDocument()
 })
+
+test('debajo del nombre va el subtítulo Full Stack Developer', () => {
+  setup()
+  expect(screen.getByText('Full Stack Developer')).toHaveClass('boot-tagline')
+})

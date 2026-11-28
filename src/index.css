@@ -82,10 +82,12 @@ button, a { font: inherit; color: inherit; }
 @keyframes pulse { 50% { opacity: 0.25; } }
 
 .boot-title {
-  position: absolute; left: 0; right: 0; top: 46%; margin: 0;
+  position: absolute; left: 0; right: 0; top: 50%; margin: 0;
+  transform: translateY(-50%);
   text-align: center;
   font-weight: 700;
-  font-size: clamp(1.8rem, 4.4vw, 3.6rem);
+  /* wordmark size, like a console logo: modest and centred */
+  font-size: clamp(1.2rem, 2.6vw, 2.1rem);
   color: #f6f7fb;
   text-shadow:
     -2px -2px 0 #1a1a1f, 2px -2px 0 #1a1a1f, -2px 2px 0 #1a1a1f, 2px 2px 0 #1a1a1f,
@@ -98,6 +100,14 @@ button, a { font: inherit; color: inherit; }
   0%, 38% { opacity: 0; }
   48%, 80% { opacity: 1; }
   92%, 100% { opacity: 0; }
+}
+.boot-title p { margin: 0; }
+.boot-name { letter-spacing: 0.04em; }
+.boot-tagline {
+  margin-top: 0.35em !important;
+  font-size: 0.42em; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase;
+  color: #d4d7e2;
+  text-shadow: 1px 1px 0 #1a1a1f, 0 0 10px rgb(0 0 0 / 0.85);
 }
 .boot-skip {
   position: absolute; bottom: 2rem; width: 100%; margin: 0;

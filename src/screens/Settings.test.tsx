@@ -93,3 +93,9 @@ test('las ayudas usan los íconos: × Enter y ○ Back', () => {
   expect(container.querySelector('.key-hint img[src="/icons/cross.png"]')).toBeInTheDocument()
   expect(container.querySelector('.key-hint img[src="/icons/circle.png"]')).toBeInTheDocument()
 })
+
+test('la sección de lo que sé se llama Skills, no Hardware', () => {
+  setup('skills')
+  expect(screen.getByText('Skills')).toBeInTheDocument()
+  expect(screen.queryByText('Hardware')).toBeNull()
+})

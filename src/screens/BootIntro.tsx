@@ -26,9 +26,10 @@ export function BootIntro({ onDone, durationMs }: { onDone: () => void; duration
 
   return (
     <>
-      <p className="boot-title" style={{ '--boot-ms': `${durationMs}ms` } as React.CSSProperties}>
-        {content.profile.name}
-      </p>
+      <div className="boot-title" style={{ '--boot-ms': `${durationMs}ms` } as React.CSSProperties}>
+        <p className="boot-name">{content.profile.name}</p>
+        <p className="boot-tagline">{t(content.profile.tagline)}</p>
+      </div>
       <p className="boot-skip">{t(content.ui.skip)}</p>
     </>
   )
