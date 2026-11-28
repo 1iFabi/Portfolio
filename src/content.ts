@@ -10,7 +10,7 @@ export type Save = {
   trophy?: Localized
   tech: string[]
   links?: { label: Localized; url: string }[]
-  icon: 'helix' | 'heart' | 'server' | 'chalk' | 'cup' | 'tee'
+  icon: 'helix' | 'heart' | 'server' | 'chalk' | 'cup' | 'tee' | 'tangerine'
   /** Three CSS colours for the save's background gradient. */
 }
 
@@ -65,6 +65,35 @@ const cards: Card[] = [
         ],
         tech: ['React', 'Vite', 'Tailwind CSS', 'Spline'],
         icon: 'heart',
+      },
+      {
+        id: 'mandarine',
+        title: L('Mandarine', 'Mandarine'),
+        dates: '2026/10',
+        summary: L(
+          'Windows app: drag a file, tap Shift, Ctrl or Alt, and pick from a wheel. Offline. I use it every day.',
+          'App para Windows: arrastras un archivo, tocas Shift, Ctrl o Alt y eliges en una rueda. Sin internet. La uso a diario.',
+        ),
+        bullets: [
+          L(
+            'Shift converts, Ctrl opens tools (compress, crop, rotate, remove background, OCR) and Alt shares, copies or moves.',
+            'Shift convierte, Ctrl abre herramientas (comprimir, recortar, rotar, quitar fondo, OCR) y Alt comparte, copia o mueve.',
+          ),
+          L(
+            'Works with images, audio, video, PDFs and Office files; results land next to the original, never over it.',
+            'Funciona con imágenes, audio, video, PDFs y archivos de Office; el resultado queda junto al original, nunca encima.',
+          ),
+          L(
+            'Ships as one zip with .NET and every converter inside: nothing else to install.',
+            'Se entrega en un solo zip con .NET y todos los conversores adentro: no hay que instalar nada más.',
+          ),
+        ],
+        tech: ['C#', '.NET', 'WPF', 'FFmpeg', 'PowerShell'],
+        links: [
+          { label: L('Source on GitHub', 'Código en GitHub'), url: 'https://github.com/1iFabi/Mandarine' },
+          { label: L('Download (Releases)', 'Descargar (Releases)'), url: 'https://github.com/1iFabi/Mandarine/releases' },
+        ],
+        icon: 'tangerine',
       },
     ],
   },

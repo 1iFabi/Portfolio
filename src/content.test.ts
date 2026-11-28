@@ -22,10 +22,10 @@ test('no hay teléfonos en el contenido', () => {
   expect(JSON.stringify(content)).not.toMatch(/\+?56\s?9|\d{4}\s?\d{4}/)
 })
 
-test('cards en orden: projects = [genomia, kine], experience = [sonda, teaching, starbucks]', () => {
+test('cards en orden: projects = [genomia, kine, mandarine], experience = [sonda, teaching, starbucks]', () => {
   expect(content.cards.map((c) => c.id)).toEqual(['projects', 'experience', 'ddnet'])
   expect(content.cards.filter((c) => !c.secret).map((c) => c.id)).toEqual(['projects', 'experience'])
-  expect(content.cards[0].saves.map((s) => s.id)).toEqual(['genomia', 'kine'])
+  expect(content.cards[0].saves.map((s) => s.id)).toEqual(['genomia', 'kine', 'mandarine'])
   expect(content.cards[1].saves.map((s) => s.id)).toEqual(['sonda', 'teaching', 'starbucks'])
 })
 

@@ -110,6 +110,26 @@ function Cup() {
   )
 }
 
+/** A tangerine (Mandarine's icon): slightly flattened orange with a stem and a leaf. */
+function Tangerine() {
+  return (
+    <group>
+      <mesh scale={[1, 0.86, 1]}>
+        <sphereGeometry args={[0.42, 32, 24]} />
+        <meshStandardMaterial color="#f28a1a" emissive="#7a3500" emissiveIntensity={0.45} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0.38, 0]}>
+        <cylinderGeometry args={[0.025, 0.035, 0.1, 8]} />
+        <meshStandardMaterial color="#4a3a1a" />
+      </mesh>
+      <mesh position={[0.13, 0.42, 0]} rotation={[0, 0, -0.6]} scale={[1, 0.35, 0.6]}>
+        <sphereGeometry args={[0.15, 16, 10]} />
+        <meshStandardMaterial color="#2f8a3a" emissive="#103a14" emissiveIntensity={0.4} />
+      </mesh>
+    </group>
+  )
+}
+
 /** A Tee (the round DDNet character), built from scratch: round body, two oval eyes, two feet. */
 function Tee() {
   return (
@@ -140,7 +160,7 @@ function Tee() {
   )
 }
 
-const SHAPES: Record<Save['icon'], () => React.JSX.Element> = { helix: Helix, heart: Heart, server: Server, chalk: Chalk, cup: Cup, tee: Tee }
+const SHAPES: Record<Save['icon'], () => React.JSX.Element> = { helix: Helix, heart: Heart, server: Server, chalk: Chalk, cup: Cup, tee: Tee, tangerine: Tangerine }
 
 export function SaveIcon({ kind, focused, still }: { kind: Save['icon']; focused: boolean; still: boolean }) {
   const ref = useRef<Group>(null)
