@@ -6,20 +6,24 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  Color,
   CylinderGeometry,
   EdgesGeometry,
   type Group,
-  Line,
+  LineLoop,
   LineBasicMaterial,
   type Sprite,
 } from 'three'
-import { lightPos, LIGHTS, trailSeconds } from './globePath'
+import { curvePoint, lightS, LIGHTS } from './globePath'
 import { glowTexture } from './textures'
 
 /** Centre of the burst as a fraction of the screen. */
 export const BURST = { x: 0.42, y: 0.5 }
 const CRYSTALS = 14
-const TRAIL = 48 // points per light trail
+const CURVE = 192 // points on the lights' curve
+const TAIL = 0.9 // radians of bright trail behind each light
+const TAU = Math.PI * 2
+const ECHOES = [0.12, 0.24, 0.36, 0.48] // s behind the live curve
 const OPEN_AT = 1.4 // s: the vertical bundle starts fanning out
 const OPEN_FOR = 2.6
 
@@ -154,19 +158,21 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
     [h],
   )
   const R = h * 0.12 // globe radius
-  // one fading line per light, redrawn every frame from where the light just was
-  const trails = useMemo(
+  // the one closed curve the lights run along: faint everywhere, bright just behind each light
+  const curve = useMemo(() => {
+    const geo = new BufferGeometry()
+    geo.setAttribute('position', new BufferAttribute(new Float32Array(CURVE * 3), 3))
+    geo.setAttribute('color', new BufferAttribute(new Float32Array(CURVE * 3), 3))
+    return new LineLoop(geo, new LineBasicMaterial({ vertexColors: true, blending: AdditiveBlending, transparent: true, depthWrite: false }))
+  }, [])
+  // faint echoes of where the curve just was: the parallel arcs the console leaves while it morphs
+  const echoes = useMemo(
     () =>
-      Array.from({ length: LIGHTS }, () => {
+      ECHOES.map((_, j) => {
         const geo = new BufferGeometry()
-        geo.setAttribute('position', new BufferAttribute(new Float32Array(TRAIL * 3), 3))
-        const col = new Float32Array(TRAIL * 3)
-        for (let k = 0; k < TRAIL; k++) {
-          const fade = (1 - k / (TRAIL - 1)) ** 1.5
-          col.set([0.3 * fade, 0.55 * fade, 1 * fade], k * 3)
-        }
-        geo.setAttribute('color', new BufferAttribute(col, 3))
-        return new Line(geo, new LineBasicMaterial({ vertexColors: true, blending: AdditiveBlending, transparent: true, depthWrite: false }))
+        geo.setAttribute('position', new BufferAttribute(new Float32Array(CURVE * 3), 3))
+        const b = 0.13 * (1 - j / ECHOES.length)
+        return new LineLoop(geo, new LineBasicMaterial({ color: new Color(0.3 * b, 0.55 * b, b), blending: AdditiveBlending, transparent: true, depthWrite: false }))
       }),
     [],
   )
@@ -192,16 +198,34 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
       burst.current.rotation.z -= still ? 0 : dt * 0.04 * open
     }
     if (root.current) root.current.position.x = ((BURST.x + (0.5 - BURST.x) * f) - 0.5) * width
-    trails.forEach((line, i) => {
-      const pos = line.geometry.getAttribute('position') as BufferAttribute
-      const span = trailSeconds(t, i)
-      for (let k = 0; k < TRAIL; k++) {
-        const [x, y, z] = lightPos(i, t - (k / (TRAIL - 1)) * span)
-        pos.setXYZ(k, x * R, y * R, z * R + h * 0.01)
+    const pos = curve.geometry.getAttribute('position') as BufferAttribute
+    const col = curve.geometry.getAttribute('color') as BufferAttribute
+    const lights = Array.from({ length: LIGHTS }, (_, i) => lightS(i, t))
+    for (let k = 0; k < CURVE; k++) {
+      const u = (k / CURVE) * Math.PI * 2
+      const [x, y, z] = curvePoint(u, t)
+      pos.setXYZ(k, x * R, y * R, z * R + h * 0.01)
+      let tail = 0
+      for (const l of lights) {
+        const behind = (((l - u) % TAU) + TAU) % TAU
+        if (behind < TAIL) tail = Math.max(tail, (1 - behind / TAIL) ** 1.5)
       }
-      pos.needsUpdate = true
-      const d = dots.current[i]
-      if (d) d.position.set(pos.getX(0), pos.getY(0), pos.getZ(0))
+      const b = 0.16 + 0.84 * tail
+      col.setXYZ(k, 0.3 * b, 0.55 * b, b)
+    }
+    pos.needsUpdate = true
+    col.needsUpdate = true
+    echoes.forEach((line, j) => {
+      const ep = line.geometry.getAttribute('position') as BufferAttribute
+      for (let k = 0; k < CURVE; k++) {
+        const [x, y, z] = curvePoint((k / CURVE) * TAU, t - ECHOES[j])
+        ep.setXYZ(k, x * R, y * R, z * R + h * 0.01)
+      }
+      ep.needsUpdate = true
+    })
+    lights.forEach((l, i) => {
+      const [x, y, z] = curvePoint(l, t)
+      dots.current[i]?.position.set(x * R, y * R, z * R + h * 0.01)
     })
   })
 
@@ -220,8 +244,9 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
         <sphereGeometry args={[R * 0.95, 32, 24]} />
         <meshBasicMaterial color="#05061a" transparent opacity={0.22} depthWrite={false} />
       </mesh>
-      {trails.map((line, i) => (
-        <primitive key={i} object={line} />
+      <primitive object={curve} />
+      {echoes.map((line, j) => (
+        <primitive key={j} object={line} />
       ))}
       {Array.from({ length: LIGHTS }, (_, i) => (
         <sprite key={i} ref={(d) => void (dots.current[i] = d)} scale={[h * 0.075, h * 0.075, 1]}>

@@ -1,34 +1,39 @@
 /**
- * The lights at the centre of System Configuration, in units of the globe radius.
- * They drift between two moods: each light on its own tilted, turning circle (an abstract
- * tangle of lines) and all of them gathered on one ring. Their trails grow from short
- * dashes to almost closed circles and back, so the full circle only shows now and then.
+ * The lights at the centre of System Configuration, measured from a recording of the console:
+ * eight lights chase each other, evenly spaced, along ONE closed curve wrapped around a sphere.
+ * The curve is a wave around the sphere's equator whose height breathes: flat (a ring) once per
+ * cycle, then an S / tennis-ball seam / vertical waves, while the whole sphere slowly turns.
+ * Units: sphere radius = 1.
  */
 export const LIGHTS = 8
+/** Seconds from one flat ring to the next. */
+export const MORPH = 3.2
+/** How fast the lights run along the curve (rad/s): one lap ≈ 9 s, as in the recording. */
+const RUN = 0.7
 
-const smooth = (v: number) => v * v * (3 - 2 * v)
-const mix = (a: number, b: number, k: number) => a + (b - a) * k
+/** Wave height at time t: 0 = flat ring, ~1.1 = deep waves. */
+export const waveAmp = (t: number) => 0.55 * (1 - Math.cos((2 * Math.PI * t) / MORPH))
 
-/** 0 = scattered on their own circles, 1 = gathered on one ring. */
-export const gather = (t: number) => smooth(0.5 + 0.5 * Math.sin(t * 0.21 - 1.2))
+/** Waves per lap: alternates 2 and 3 each cycle; it switches while the curve is a flat ring, so it never jumps. */
+const waves = (t: number) => (Math.floor(t / MORPH) % 2 ? 3 : 2)
 
-/** Fraction of a full turn light i's trail covers at time t. */
-export const trailSpan = (t: number, i: number) => 0.12 + 0.8 * smooth(0.5 + 0.5 * Math.sin(t * 0.29 + i * 0.7))
+/** Where light i is along the curve (curve parameter, radians). */
+export const lightS = (i: number, t: number) => t * RUN + (i * Math.PI * 2) / LIGHTS
 
-/** Seconds of past motion one trail shows (the lights turn at roughly 1.2 rad/s). */
-export const trailSeconds = (t: number, i: number) => (trailSpan(t, i) * Math.PI * 2) / 1.2
-
-export function lightPos(i: number, t: number): [number, number, number] {
-  const g = gather(t)
-  const dir = i % 2 ? 1 : -1
-  const tilt = mix(0.4 + i * 0.35 + 0.5 * Math.sin(t * 0.23 + i), 0.35 + 0.3 * Math.sin(t * 0.13), g)
-  const yaw = mix(t * 0.45 + (i * Math.PI * 2) / LIGHTS, 0.2 * Math.sin(t * 0.11), g)
-  const a = mix(dir * t * (1 + (i % 3) * 0.15) + i * 1.9, t * 1.2 + (i * Math.PI * 2) / LIGHTS, g)
-  const r = 1 + 0.12 * Math.sin(t * 0.5 + i * 1.3) * (1 - g)
-  // point on a circle in the XY plane, tilted about X, then turned about Y
-  const x0 = Math.cos(a) * r
-  const y0 = Math.sin(a) * r
-  const y1 = y0 * Math.cos(tilt)
-  const z1 = y0 * Math.sin(tilt)
-  return [x0 * Math.cos(yaw) + z1 * Math.sin(yaw), y1, -x0 * Math.sin(yaw) + z1 * Math.cos(yaw)]
+/** Point at parameter s of the curve at time t. */
+export function curvePoint(s: number, t: number): [number, number, number] {
+  const lat = waveAmp(t) * Math.sin(waves(t) * s + t * 0.3)
+  // on the sphere: longitude s, latitude lat
+  const x0 = Math.cos(lat) * Math.cos(s)
+  const y0 = Math.sin(lat)
+  const z0 = Math.cos(lat) * Math.sin(s)
+  // the sphere turns slowly and tips back and forth, so the same curve reads as S, seam or waves
+  const yaw = t * 0.35
+  const tilt = 0.45 + 0.4 * Math.sin(t * 0.37)
+  const roll = 0.35 * Math.sin(t * 0.23 + 1)
+  const x1 = x0 * Math.cos(yaw) + z0 * Math.sin(yaw)
+  const z1 = -x0 * Math.sin(yaw) + z0 * Math.cos(yaw)
+  const y2 = y0 * Math.cos(tilt) - z1 * Math.sin(tilt)
+  const z2 = y0 * Math.sin(tilt) + z1 * Math.cos(tilt)
+  return [x1 * Math.cos(roll) - y2 * Math.sin(roll), x1 * Math.sin(roll) + y2 * Math.cos(roll), z2]
 }

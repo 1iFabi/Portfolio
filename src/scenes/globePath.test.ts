@@ -1,24 +1,23 @@
-import { gather, lightPos, LIGHTS, trailSpan } from './globePath'
+import { curvePoint, lightS, LIGHTS, MORPH, waveAmp } from './globePath'
 
 const len = ([x, y, z]: number[]) => Math.hypot(x, y, z)
-const times = Array.from({ length: 600 }, (_, k) => k * 0.25)
 
-test('las luces se mantienen cerca del globo (radio 0,85–1,15)', () => {
-  for (const t of times) for (let i = 0; i < LIGHTS; i++) {
-    const r = len(lightPos(i, t))
-    expect(r).toBeGreaterThan(0.85)
-    expect(r).toBeLessThan(1.15)
-  }
+test('la curva envuelve una esfera de radio 1', () => {
+  for (let t = 0; t < 20; t += 0.7) for (let s = 0; s < 6.3; s += 0.3) expect(len(curvePoint(s, t))).toBeCloseTo(1, 5)
 })
 
-test('a veces se dispersan y a veces se juntan en un aro', () => {
-  const g = times.map(gather)
-  expect(Math.min(...g)).toBeLessThan(0.05)
-  expect(Math.max(...g)).toBeGreaterThan(0.95)
+test('las luces van una tras otra por la misma curva, separadas igual', () => {
+  const gap = (lightS(1, 3) - lightS(0, 3) + Math.PI * 4) % (Math.PI * 2)
+  expect(gap).toBeCloseTo((Math.PI * 2) / LIGHTS, 5)
 })
 
-test('el círculo completo no siempre está: las estelas van de rayas cortas a casi cerrarse', () => {
-  const s = times.map((t) => trailSpan(t, 0))
-  expect(Math.min(...s)).toBeLessThan(0.2)
-  expect(Math.max(...s)).toBeGreaterThan(0.85)
+test('la curva se aplana en un aro una vez por ciclo y se ondula entre medio', () => {
+  expect(waveAmp(0)).toBeCloseTo(0, 5)
+  expect(waveAmp(MORPH)).toBeCloseTo(0, 5)
+  expect(waveAmp(MORPH / 2)).toBeGreaterThan(0.9)
+})
+
+test('se mueven lento: una vuelta completa tarda más de 7 segundos', () => {
+  const perSecond = Math.abs(lightS(0, 1) - lightS(0, 0))
+  expect((Math.PI * 2) / perSecond).toBeGreaterThan(7)
 })
