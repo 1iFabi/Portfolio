@@ -45,12 +45,12 @@ test('Browser: clic en una partida la enfoca y la abre', () => {
   expect(dispatch.mock.calls).toEqual([[{ type: 'focus', index: 1 }], [{ type: 'select' }]])
 })
 
-test('Cards: el resumen profesional del CV se ve al entrar y se puede plegar', () => {
+test('Cards: el resumen profesional del CV empieza cerrado y se abre con un clic', () => {
   wrap(<Cards focus={0} dispatch={vi.fn()} />)
   const toggle = screen.getByRole('button', { name: /Professional summary/ })
-  expect(toggle).toHaveAttribute('aria-expanded', 'true')
-  expect(screen.getByText(/final-year Computer Engineering student/)).toBeInTheDocument()
-  fireEvent.click(toggle)
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(screen.queryByText(/final-year Computer Engineering student/)).not.toBeInTheDocument()
+  fireEvent.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByText(/final-year Computer Engineering student/)).toBeInTheDocument()
 })

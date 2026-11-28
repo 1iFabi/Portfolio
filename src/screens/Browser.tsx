@@ -59,11 +59,10 @@ export function Cards({ focus, dispatch }: { focus: 0 | 1; dispatch: Dispatch })
   )
 }
 
-/** Who I am, from the CV: open on arrival, folds down to its title. */
+/** Who I am, from the CV: folded to its title until opened. */
 function ProfileSummary() {
   const { t } = useLang()
-  // on phones it would cover the cards, so there it starts folded
-  const [open, setOpen] = useState(() => !window.matchMedia?.('(max-width: 700px)').matches)
+  const [open, setOpen] = useState(false)
   return (
     <aside className="profile-summary">
       <button type="button" className="secrets-count" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
