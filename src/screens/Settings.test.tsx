@@ -77,3 +77,19 @@ test('VersionScreen: título y filas de versión', () => {
   expect(screen.getByRole('heading', { name: 'Version Information' })).toHaveClass('ps-title')
   expect(screen.getByText('three.js r187')).toBeInTheDocument()
 })
+
+test('□ Display (tecla D o clic) oculta el texto para ver la animación; otra vez lo muestra', () => {
+  const { container } = setup()
+  expect(container.querySelector('.key-hint img[src="/icons/square.png"]')).toBeInTheDocument()
+  fireEvent.keyDown(window, { key: 'd' })
+  expect(screen.queryByRole('heading', { name: 'System Configuration' })).toBeNull()
+  expect(screen.getByRole('button', { name: /Display/ })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /Display/ }))
+  expect(screen.getByRole('heading', { name: 'System Configuration' })).toBeInTheDocument()
+})
+
+test('las ayudas usan los íconos: × Enter y ○ Back', () => {
+  const { container } = setup()
+  expect(container.querySelector('.key-hint img[src="/icons/cross.png"]')).toBeInTheDocument()
+  expect(container.querySelector('.key-hint img[src="/icons/circle.png"]')).toBeInTheDocument()
+})

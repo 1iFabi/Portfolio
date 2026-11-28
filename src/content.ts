@@ -199,6 +199,7 @@ export const content = {
     owner: L('Owner', 'Usuario'),
     role: L('Role', 'Rol'),
     nextOption: L('Next option', 'Opción siguiente'),
+    display: L('Display', 'Pantalla'),
     prevOption: L('Previous option', 'Opción anterior'),
     school: L('University', 'Universidad'),
     place: L('Location', 'Ubicación'),

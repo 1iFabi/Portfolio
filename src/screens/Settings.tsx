@@ -27,6 +27,7 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
   const { t, lang, setLang } = useLang()
   const [muted, setMutedState] = useState(isMuted)
   const [linkIndex, setLinkIndex] = useState(0)
+  const [hidden, setHidden] = useState(false) // Display: hide the text to watch the animation
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const { profile, ui } = content
   const clock = useClock(lang === 'en' ? 'en-US' : 'es-CL')
@@ -90,6 +91,7 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
   // Keys that act inside the option (the reducer only tracks which option and whether we are choosing).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.key === 'd' || e.key === 'D') && !e.repeat) setHidden((v) => !v)
       if (!choosing) return
       const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
       if (key === 'contact') {
@@ -115,10 +117,24 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
       : row.choices.names[row.choices.current]
     : row.value
 
-  return (
+  const toggleDisplay = () => setHidden((v) => !v)
+  const corners = (
     <>
       <p className="ps-text sys-date">{clock.date}</p>
       <p className="ps-text sys-time">{clock.time}</p>
+    </>
+  )
+  if (hidden)
+    return (
+      <>
+        {corners}
+        <KeyHints items={['display']} dispatch={dispatch} onDisplay={toggleDisplay} />
+      </>
+    )
+
+  return (
+    <>
+      {corners}
       <div className="sys-option">
         <h2 className="ps-title">{t(ui.settings)}</h2>
         <div className="sys-option-label">
@@ -132,7 +148,7 @@ export function Settings({ focus, choosing, dispatch }: { focus: number; choosin
         </div>
         <div className="ps-text sys-option-value">{value}</div>
       </div>
-      <KeyHints items={['enter', 'back']} dispatch={dispatch} />
+      <KeyHints items={['display', 'enter', 'back']} dispatch={dispatch} onDisplay={toggleDisplay} />
     </>
   )
 }
