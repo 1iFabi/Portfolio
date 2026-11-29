@@ -342,18 +342,23 @@ button, a { font: inherit; color: inherit; }
 .profile-summary-role { color: var(--cyan); font-size: 0.8rem; }
 @media (max-width: 700px) { .profile-summary { bottom: 14%; } .profile-summary-name, .profile-summary-role { display: block; } }
 
-/* System Configuration › Skills: foldable categories in the menu's own style */
-.skills-tree, .skills-items { margin: 0; padding: 0; list-style: none; }
-.skills-tree { display: grid; gap: 0.15rem; justify-items: center; font-size: clamp(0.9rem, 1.6vw, 1.2rem); }
+/* System Configuration › Skills: categories left (like the main menu), the chosen one's skills right */
+.skills-pane {
+  display: grid; grid-template-columns: auto auto; align-items: start; justify-content: center;
+  column-gap: 1.4rem; font-size: clamp(0.85rem, 1.6vw, 1.2rem); text-align: left;
+}
+.skills-groups, .skills-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
 .skills-node {
-  display: flex; align-items: baseline; gap: 0.45rem;
+  display: flex; align-items: baseline; gap: 0.4rem;
   border: 0; background: transparent; padding: 0; cursor: pointer;
   font: inherit; font-weight: 700; color: var(--grey-text); transition: color 0.3s;
+  white-space: nowrap; text-align: left;
 }
-.skills-node:hover, .skills-node[aria-expanded='true'] { color: var(--cyan); }
-.skills-arrow { font-size: 0.75em; width: 0.8em; }
+.skills-node[aria-current='true'] { color: var(--cyan); }
+.skills-arrow { font-size: 0.75em; visibility: hidden; }
+.skills-node[aria-current='true'] .skills-arrow { visibility: visible; }
 .skills-items {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem 1.1rem;
-  max-width: 26rem; margin: 0.15rem 0 0.4rem; color: #f2f2f2; font-weight: 600;
-  animation: fade-in 0.35s ease-out;
+  min-width: 11rem; padding-left: 1.4rem; border-left: 1px solid rgb(255 255 255 / 0.25);
+  color: #f2f2f2; font-weight: 600; animation: fade-in 0.35s ease-out;
 }
+@media (max-width: 700px) { .skills-pane { font-size: 0.8rem; column-gap: 0.8rem; } .skills-items { min-width: 0; padding-left: 0.8rem; } }
