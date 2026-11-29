@@ -121,11 +121,12 @@ test('Skills: categorías en columna a la izquierda y las tecnologías de la ele
   expect(screen.getByText('REST & WebSockets')).toBeInTheDocument()
 })
 
-test('About y Contact usan el mismo formato que Skills: etiqueta a la izquierda y dato a la derecha', () => {
+test('About es una tarjeta centrada sin etiquetas; Contact usa las dos columnas de Skills', () => {
   setup('about')
-  expect(screen.getByText('University')).toBeInTheDocument()
-  expect(screen.getByText('Location')).toBeInTheDocument()
+  expect(screen.getByText('Full Stack Developer')).toHaveClass('about-tagline')
+  expect(screen.getByText('Computer Engineering student')).toBeInTheDocument()
   expect(screen.getByText('Machalí, Chile')).toBeInTheDocument()
+  expect(screen.queryByText('University')).not.toBeInTheDocument()
   cleanup()
   setup('contact')
   expect(screen.getByText('Email')).toBeInTheDocument()

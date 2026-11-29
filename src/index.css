@@ -354,13 +354,15 @@ button, a { font: inherit; color: inherit; }
   white-space: nowrap; text-align: left;
 }
 .skills-node { padding: 0.05rem 0.55rem; border-radius: 4px; }
-/* the chosen item, everywhere in System Configuration: a soft blue selection bar */
+/* the chosen item, everywhere in System Configuration: cyan letters, like the menu */
 .skills-node[aria-current='true'],
 .sys-choices button[aria-current='true'],
-.info-pane a[aria-current='true'] {
-  color: #fff; background: linear-gradient(90deg, rgb(70 130 255 / 0.55), rgb(70 130 255 / 0.2));
-  box-shadow: 0 0 10px rgb(80 150 255 / 0.45); border-radius: 4px;
-}
+.info-pane a[aria-current='true'] { color: var(--cyan); }
+/* About: a centred card, no labels */
+.about-card { display: grid; justify-items: center; gap: 0.15rem; text-align: center; }
+.about-name { font-weight: 700; font-size: 1.35em; color: #f6f7fb; }
+.about-tagline { font-size: 0.7em; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--cyan); margin-bottom: 0.55rem; }
+.about-line { font-weight: 600; color: var(--grey-text); }
 /* About / Contact: the same two columns as Skills */
 .info-pane { row-gap: 0.25rem; }
 .info-row { display: contents; }

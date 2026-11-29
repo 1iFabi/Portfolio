@@ -58,14 +58,13 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
     about: {
       label: t(ui.about),
       value: (
-        <InfoPane
-          rows={[
-            [t(ui.name), profile.name],
-            [t(ui.role), t(profile.role)],
-            [t(ui.university), profile.university],
-            [t(ui.location), profile.location],
-          ]}
-        />
+        <div className="about-card">
+          <span className="about-name">{profile.name}</span>
+          <span className="about-tagline">{t(profile.tagline)}</span>
+          <span className="about-line">{t(profile.studies)}</span>
+          <span className="about-line">{profile.university}</span>
+          <span className="about-line">{profile.location}</span>
+        </div>
       ),
     },
     skills: { label: t(ui.hardware), value: <SkillsTree /> },

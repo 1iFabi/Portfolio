@@ -198,6 +198,7 @@ export const content = {
       'Estudiante de Ing. Civil en Computación · Desarrollador full-stack',
     ),
     tagline: L('Full Stack Developer', 'Desarrollador Full Stack'),
+    studies: L('Computer Engineering student', 'Estudiante de Ing. Civil en Computación'),
     /** The "Resumen Profesional" of the CV (public/cv.pdf). */
     summary: L(
       'I am a final-year Computer Engineering student interested in software development, system optimization and data analysis. I stand out for my adaptability, communication and teamwork, strengthened through university teaching and collaborative projects. I am looking for a professional role where I can bring responsibility, keep learning in real environments and help build efficient technology solutions.',
@@ -245,9 +246,6 @@ export const content = {
     saves: L('saves', 'partidas'),
     portfolio: L('Portfolio', 'Portafolio'),
     email: L('Email', 'Correo'),
-    name: L('Name', 'Nombre'),
-    university: L('University', 'Universidad'),
-    location: L('Location', 'Ubicación'),
     download: L('Download', 'Descargar'),
     cv: L('Résumé (PDF)', 'Currículum (PDF)'),
     open: L('Open', 'Abrir'),
