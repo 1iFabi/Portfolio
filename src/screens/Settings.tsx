@@ -61,9 +61,11 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
         <div className="about-card">
           <span className="about-name">{profile.name}</span>
           <span className="about-tagline">{t(profile.tagline)}</span>
-          <span className="about-line">{t(profile.studies)}</span>
           <span className="about-line">{profile.university}</span>
           <span className="about-line">{profile.location}</span>
+          <button type="button" className="about-more" onClick={() => dispatch({ type: 'summary' })}>
+            {t(ui.summary)} ▸
+          </button>
         </div>
       ),
     },

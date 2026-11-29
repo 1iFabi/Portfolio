@@ -374,3 +374,8 @@ button, a { font: inherit; color: inherit; }
   color: #f2f2f2; font-weight: 600; animation: fade-in 0.35s ease-out;
 }
 @media (max-width: 700px) { .skills-pane { font-size: 0.8rem; column-gap: 0.8rem; } .skills-items { min-width: 0; padding-left: 0.8rem; } }
+.about-more {
+  margin-top: 0.7rem; border: 0; background: transparent; padding: 0; cursor: pointer;
+  font: inherit; font-weight: 700; color: var(--cyan); letter-spacing: 0.04em;
+}
+.about-more:hover { text-decoration: underline; }

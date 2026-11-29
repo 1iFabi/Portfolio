@@ -106,7 +106,7 @@ function Console() {
         )}
         {screen.name === 'menu' && <MainMenu focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'version' && <VersionScreen dispatch={dispatch} />}
-        {screen.name === 'cards' && <Cards focus={screen.focus} dispatch={dispatch} />}
+        {screen.name === 'cards' && <Cards focus={screen.focus} summary={screen.summary} dispatch={dispatch} />}
         {screen.name === 'browser' && <Browser card={screen.card} focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'save' && (
           <SaveDetail

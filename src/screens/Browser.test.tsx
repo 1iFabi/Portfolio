@@ -49,8 +49,14 @@ test('Cards: el resumen profesional del CV empieza cerrado y se abre con un clic
   wrap(<Cards focus={0} dispatch={vi.fn()} />)
   const toggle = screen.getByRole('button', { name: /Professional summary/ })
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.queryByText(/final-year Computer Engineering student/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Full stack developer interested in software/)).not.toBeInTheDocument()
   fireEvent.click(toggle)
   expect(toggle).toHaveAttribute('aria-expanded', 'true')
-  expect(screen.getByText(/final-year Computer Engineering student/)).toBeInTheDocument()
+  expect(screen.getByText(/Full stack developer interested in software/)).toBeInTheDocument()
+})
+
+test('Cards: si llega desde About, el resumen ya está abierto y sin la línea de estudiante', () => {
+  wrap(<Cards focus={0} summary dispatch={vi.fn()} />)
+  expect(screen.getByRole('button', { name: /Professional summary/ })).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.queryByText(/Computer Engineering student/)).not.toBeInTheDocument()
 })

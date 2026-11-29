@@ -56,7 +56,7 @@ test('Contacto: los cuatro enlaces, CV descargable, sin teléfono; eligiendo, �
   const { container } = setup('contact')
   expect(screen.getByRole('link', { name: /fabiayala2010@hotmail\.com/ })).toHaveAttribute('href', 'mailto:fabiayala2010@hotmail.com')
   expect(screen.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/fabian-ayala-c/')
-  expect(screen.getByRole('link', { name: /Résumé/ })).toHaveAttribute('download')
+  expect(screen.getByRole('link', { name: /^CV \(PDF\)/ })).toHaveAttribute('download')
   expect(container.querySelector('a[href^="tel:"]')).toBeNull()
   cleanup()
   setup('contact', true)
@@ -124,11 +124,17 @@ test('Skills: categorías en columna a la izquierda y las tecnologías de la ele
 test('About es una tarjeta centrada sin etiquetas; Contact usa las dos columnas de Skills', () => {
   setup('about')
   expect(screen.getByText('Full Stack Developer')).toHaveClass('about-tagline')
-  expect(screen.getByText('Computer Engineering student')).toBeInTheDocument()
+  expect(screen.queryByText(/Computer Engineering student/)).not.toBeInTheDocument()
   expect(screen.getByText('Machalí, Chile')).toBeInTheDocument()
   expect(screen.queryByText('University')).not.toBeInTheDocument()
   cleanup()
   setup('contact')
   expect(screen.getByText('Email')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'GitHub: 1iFabi' })).toHaveAttribute('href', 'https://github.com/1iFabi')
+})
+
+test('About lleva al resumen profesional', () => {
+  const { dispatch } = setup('about')
+  fireEvent.click(screen.getByRole('button', { name: /Professional summary/ }))
+  expect(dispatch).toHaveBeenCalledWith({ type: 'summary' })
 })

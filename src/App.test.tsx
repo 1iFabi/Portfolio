@@ -84,7 +84,7 @@ test('con mala suerte sale la pantalla roja "inserte un disco"; una tecla reinic
   fireEvent.click(screen.getByRole('button', { name: /press start/i }))
   expect(onScreen('rsod')).toBeInTheDocument()
   expect(JSON.parse(localStorage.getItem('eggs') ?? '[]')).toEqual(['rsod'])
-  expect(screen.getByText(/format disc/i)).toBeInTheDocument()
+  expect(screen.getByText('or CV format disc.')).toBeInTheDocument()
   act(() => vi.advanceTimersByTime(2000))
   key('x')
   expect(onScreen('boot')).toBeInTheDocument()

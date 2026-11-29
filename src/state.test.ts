@@ -107,3 +107,7 @@ test('secreto: desde el menÃº abre la Memory Card 3 (DDNet); Back vuelve al menÃ
   expect(reduce(secret, { type: 'back' })).toEqual({ name: 'menu', focus: 0 })
   expect(reduce({ name: 'cards', focus: 1 }, { type: 'move', dir: 'right' })).toEqual({ name: 'cards', focus: 1 })
 })
+
+test('resumen: desde System Configuration abre las memory cards con el resumen profesional abierto', () => {
+  expect(reduce({ name: 'settings', focus: 0, choosing: false, display: false }, { type: 'summary' })).toEqual({ name: 'cards', focus: 0, summary: true })
+})

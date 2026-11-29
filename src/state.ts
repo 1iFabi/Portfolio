@@ -11,7 +11,7 @@ export type Screen =
   | { name: 'boot' }
   | { name: 'menu'; focus: 0 | 1 }
   | { name: 'version' }
-  | { name: 'cards'; focus: 0 | 1 }
+  | { name: 'cards'; focus: 0 | 1; summary?: boolean } // summary: arrived from About, open the professional summary
   | { name: 'browser'; card: number; focus: number }
   | { name: 'save'; card: number; saveId: string; details: boolean }
   | { name: 'settings'; focus: number; choosing: boolean; display: boolean }
@@ -27,6 +27,7 @@ export type Action =
   | { type: 'back' }
   | { type: 'options' }
   | { type: 'display' }
+  | { type: 'summary' } // About › professional summary
   | { type: 'secret' } // the arrow code on the main menu
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max))
@@ -103,6 +104,7 @@ export function reduce(s: Screen, a: Action): Screen {
       // Display: only the animation is on screen; Display, Back or Enter bring the text back
       if (s.display) return a.type === 'display' || a.type === 'back' || a.type === 'select' ? { ...s, display: false } : s
       if (a.type === 'display') return { ...s, display: true, choosing: false }
+      if (a.type === 'summary') return { name: 'cards', focus: 0, summary: true }
       if (s.choosing) return a.type === 'select' || a.type === 'back' ? { ...s, choosing: false } : s
       const f = nextFocus(s.focus, SETTINGS_ROWS.length, a)
       if (f !== null) return withFocus(s, f)
