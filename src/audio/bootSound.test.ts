@@ -43,6 +43,14 @@ test('pantalla roja: silenciado no crea AudioContext, y detenerla sin haber sona
   setMuted(false)
 })
 
-test('todos los sonidos al 35 % y el de inicio un poco más bajo', () => {
-  expect(VOLUME).toEqual({ boot: 0.28, back: 0.35, menu: 0.35, rsod: 0.35 })
+test('cada sonido suena tan fuerte como el menú al 25 % (el de inicio un poco menos)', () => {
+  // mean loudness of each file (ffmpeg volumedetect): menu -41, back -39.2, boot -30.5, rsod -19.5 dB
+  const mean = { menu: -41, back: -39.2, boot: -30.5, rsod: -19.5 }
+  const heard = (k: keyof typeof mean) => mean[k] + 20 * Math.log10(VOLUME[k])
+  const target = heard('menu')
+  expect(VOLUME.menu).toBe(0.25)
+  expect(Math.abs(heard('back') - target)).toBeLessThan(1.5)
+  expect(Math.abs(heard('rsod') - target)).toBeLessThan(1.5)
+  expect(heard('boot')).toBeLessThan(target)
+  expect(heard('boot')).toBeGreaterThan(target - 3)
 })

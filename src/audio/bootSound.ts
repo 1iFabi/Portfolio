@@ -49,8 +49,11 @@ function load(name: Sound): Promise<AudioBuffer | null> {
   return p
 }
 
-/** Playback gain per sound: everything at 35 %, the boot (the loudest file, ~10 dB over the menu loop) a bit lower. */
-export const VOLUME = { boot: 0.28, back: 0.35, menu: 0.35, rsod: 0.35 } as const
+/**
+ * Playback gain per sound, set by how loud each file is (mean: menu -41, back -39.2, boot -30.5, rsod -19.5 dB)
+ * so all of them sound like the menu loop at 25 %; the boot a little quieter.
+ */
+export const VOLUME = { boot: 0.06, back: 0.2, menu: 0.25, rsod: 0.02 } as const
 
 async function play(name: Sound, volume = 1): Promise<void> {
   if (isMuted()) return
