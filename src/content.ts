@@ -212,12 +212,13 @@ export const content = {
     cvUrl: '/cv.pdf' as const,
   },
   cards,
-  // read down the columns: languages and front end, back end, the rest
   hardware: [
-    'React', 'Vue.js', 'TypeScript', 'JavaScript',
-    'Python', 'Django REST', 'Laravel', 'PHP',
-    'SQL', 'Git', 'Vite', 'Tailwind CSS',
-  ],
+    { icon: 'lang', group: L('Programming languages', 'Lenguajes de programación'), items: ['Python', 'TypeScript', 'JavaScript', 'PHP'] },
+    { icon: 'front', group: L('Frontend', 'Frontend'), items: ['React', 'Vue.js', 'Tailwind CSS', 'Vite'] },
+    { icon: 'back', group: L('Backend & APIs', 'Backend y APIs'), items: ['Django REST', 'FastAPI', 'Laravel', 'REST & WebSockets'] },
+    { icon: 'data', group: L('Data', 'Datos'), items: ['PostgreSQL', 'MySQL', 'SQLite'] },
+    { icon: 'tools', group: L('DevOps & tooling', 'DevOps y herramientas'), items: ['Docker', 'Git', 'Slurm'] },
+  ] as { icon: 'lang' | 'front' | 'back' | 'data' | 'tools'; group: Localized; items: string[] }[],
   languages: [
     { label: L('English', 'Inglés'), level: L('Advanced (C1)', 'Avanzado (C1)'), selectable: 'en' },
     { label: L('Spanish', 'Español'), level: L('Native', 'Nativo'), selectable: 'es' },

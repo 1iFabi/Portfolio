@@ -49,7 +49,7 @@ test('Perfil: nombre, rol y universidad juntos; Tecnologías', () => {
   expect(screen.getByText("Universidad de O'Higgins")).toBeInTheDocument()
   cleanup()
   setup('skills')
-  expect(screen.getByText(/React/)).toBeInTheDocument()
+  expect(screen.getByText('Python')).toBeInTheDocument()
 })
 
 test('Contacto: los cuatro enlaces, CV descargable, sin teléfono; eligiendo, → y Enter abren GitHub', () => {
@@ -103,10 +103,20 @@ test('la sección de lo que sé se llama Skills, no Hardware', () => {
   expect(screen.queryByText('Hardware')).toBeNull()
 })
 
-test('Skills: solo los nombres en una grilla, sin categorías ni puntos', () => {
+test('Skills: árbol plegable por categoría; la primera abierta, las demás se abren con un clic', () => {
   setup('skills')
-  const items = screen.getAllByRole('listitem').map((li) => li.textContent)
-  expect(items).toEqual(['React', 'Vue.js', 'TypeScript', 'JavaScript', 'Python', 'Django REST', 'Laravel', 'PHP', 'SQL', 'Git', 'Vite', 'Tailwind CSS'])
-  expect(screen.queryByText('Frontend')).not.toBeInTheDocument()
-  expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
+  const langs = screen.getByRole('button', { name: 'Programming languages' })
+  expect(langs).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByText('Python')).toBeInTheDocument()
+  const data = screen.getByRole('button', { name: 'Data' })
+  expect(data).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByText('PostgreSQL')).not.toBeInTheDocument()
+  fireEvent.click(data)
+  expect(screen.getByText('PostgreSQL')).toBeInTheDocument()
+  expect(screen.getByText('SQLite')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'DevOps & tooling' }))
+  expect(screen.getByText('Slurm')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Backend & APIs' }))
+  expect(screen.getByText('FastAPI')).toBeInTheDocument()
+  expect(screen.getByText('REST & WebSockets')).toBeInTheDocument()
 })

@@ -342,10 +342,18 @@ button, a { font: inherit; color: inherit; }
 .profile-summary-role { color: var(--cyan); font-size: 0.8rem; }
 @media (max-width: 700px) { .profile-summary { bottom: 14%; } .profile-summary-name, .profile-summary-role { display: block; } }
 
-/* System Configuration › Skills: plain names in three columns, read top to bottom */
-.skills-grid {
-  margin: 0.2rem 0 0; padding: 0; list-style: none;
-  display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: auto;
-  column-gap: clamp(1.4rem, 4vw, 3rem); row-gap: 0.25rem; justify-content: center; text-align: left;
-  font-size: clamp(0.85rem, 1.7vw, 1.3rem); color: #f2f2f2;
+/* System Configuration › Skills: foldable categories in the menu's own style */
+.skills-tree, .skills-items { margin: 0; padding: 0; list-style: none; }
+.skills-tree { display: grid; gap: 0.15rem; justify-items: center; font-size: clamp(0.9rem, 1.6vw, 1.2rem); }
+.skills-node {
+  display: flex; align-items: baseline; gap: 0.45rem;
+  border: 0; background: transparent; padding: 0; cursor: pointer;
+  font: inherit; font-weight: 700; color: var(--grey-text); transition: color 0.3s;
+}
+.skills-node:hover, .skills-node[aria-expanded='true'] { color: var(--cyan); }
+.skills-arrow { font-size: 0.75em; width: 0.8em; }
+.skills-items {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem 1.1rem;
+  max-width: 26rem; margin: 0.15rem 0 0.4rem; color: #f2f2f2; font-weight: 600;
+  animation: fade-in 0.35s ease-out;
 }

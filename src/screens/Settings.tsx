@@ -3,6 +3,7 @@ import { isMuted, setMuted } from '../audio/bootSound'
 import { content } from '../content'
 import { useLang } from '../i18n'
 import { SETTINGS_ROWS, type Action, type SettingsRow } from '../state'
+import { SkillsTree } from './SkillsTree'
 import { KeyHints } from './ui'
 
 type Dispatch = (a: Action) => void
@@ -67,11 +68,7 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
     skills: {
       label: t(ui.hardware),
       value: (
-        <ul className="skills-grid">
-          {content.hardware.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
+        <SkillsTree />
       ),
     },
     contact: {
