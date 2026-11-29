@@ -113,6 +113,8 @@ test('Skills: categorías en columna a la izquierda y las tecnologías de la ele
   expect(screen.getByText('PostgreSQL')).toBeInTheDocument()
   expect(screen.queryByText('Python')).not.toBeInTheDocument()
   fireEvent.pointerMove(screen.getByRole('button', { name: 'DevOps & tooling' }))
+  expect(screen.queryByText('Slurm')).not.toBeInTheDocument() // hovering does not pick it
+  fireEvent.click(screen.getByRole('button', { name: 'DevOps & tooling' }))
   expect(screen.getByText('Slurm')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Backend & APIs' }))
   expect(screen.getByText('FastAPI')).toBeInTheDocument()

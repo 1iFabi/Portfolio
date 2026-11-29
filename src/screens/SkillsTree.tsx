@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { content } from '../content'
 import { useLang } from '../i18n'
 
-/** System Configuration › Skills: categories down the left like the main menu; the chosen one's skills on the right. */
+/** System Configuration › Skills: categories down the left like the main menu; click one to see's skills on the right. */
 export function SkillsTree() {
   const { t } = useLang()
   const [pick, setPick] = useState(0)
@@ -15,7 +15,6 @@ export function SkillsTree() {
               type="button"
               className="skills-node"
               aria-current={pick === i ? 'true' : undefined}
-              onPointerMove={() => setPick(i)}
               onClick={() => setPick(i)}
             >
               <span className="skills-arrow" aria-hidden="true">▸</span>
