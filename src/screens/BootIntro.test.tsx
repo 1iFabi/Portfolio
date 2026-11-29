@@ -41,12 +41,9 @@ test('saltar y luego cumplir el tiempo no llama dos veces', () => {
   expect(onDone).toHaveBeenCalledTimes(1)
 })
 
-test('la intro muestra el nombre de Fabián', () => {
+test('la intro muestra solo el logo FA, sin nombre ni subtítulo', () => {
   setup()
-  expect(screen.getByText('Fabián Ayala Castillo')).toBeInTheDocument()
-})
-
-test('debajo del nombre va el subtítulo Full Stack Developer', () => {
-  setup()
-  expect(screen.getByText('Full Stack Developer')).toHaveClass('boot-tagline')
+  expect(document.querySelector('img.boot-logo')).toHaveAttribute('src', '/logo-fa.svg')
+  expect(screen.queryByText('Fabián Ayala Castillo')).not.toBeInTheDocument()
+  expect(screen.queryByText('Full Stack Developer')).not.toBeInTheDocument()
 })
