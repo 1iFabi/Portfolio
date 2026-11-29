@@ -49,8 +49,8 @@ function load(name: Sound): Promise<AudioBuffer | null> {
   return p
 }
 
-/** Playback gain per sound. boot.mp3 is ~10 dB louder than the menu loop, so it plays at 0.35 (about -9 dB). */
-export const VOLUME = { boot: 0.35 } as const
+/** Playback gain per sound: everything at 35 %, the boot (the loudest file, ~10 dB over the menu loop) a bit lower. */
+export const VOLUME = { boot: 0.28, back: 0.35, menu: 0.35, rsod: 0.35 } as const
 
 async function play(name: Sound, volume = 1): Promise<void> {
   if (isMuted()) return
@@ -77,7 +77,7 @@ export function playBootSound(): void {
 }
 
 export function playBackSound(): void {
-  void play('back')
+  void play('back', VOLUME.back)
 }
 
 /** Fades the menu ambience in after `delay` seconds; it loops seamlessly (the file's ends are crossfaded). */
@@ -93,7 +93,7 @@ export async function startMenuLoop(delay = 0): Promise<void> {
   const gain = c.createGain()
   const t = c.currentTime + delay
   gain.gain.setValueAtTime(0.0001, t)
-  gain.gain.exponentialRampToValueAtTime(0.8, t + 2.5)
+  gain.gain.exponentialRampToValueAtTime(VOLUME.menu, t + 2.5)
   src.connect(gain).connect(c.destination)
   src.start(t)
   loop = { src, gain }
@@ -124,7 +124,7 @@ export async function playRsodSound(): Promise<void> {
   src.buffer = buf
   src.loop = true
   const gain = c.createGain()
-  gain.gain.value = 0.9
+  gain.gain.value = VOLUME.rsod
   src.connect(gain).connect(c.destination)
   src.start()
   rsod = { src, gain }

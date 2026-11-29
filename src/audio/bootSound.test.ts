@@ -43,6 +43,6 @@ test('pantalla roja: silenciado no crea AudioContext, y detenerla sin haber sona
   setMuted(false)
 })
 
-test('el sonido de inicio va bajo, a la par con la música del menú (sonaba ~10 dB más fuerte)', () => {
-  expect(VOLUME.boot).toBeLessThanOrEqual(0.4)
+test('todos los sonidos al 35 % y el de inicio un poco más bajo', () => {
+  expect(VOLUME).toEqual({ boot: 0.28, back: 0.35, menu: 0.35, rsod: 0.35 })
 })
