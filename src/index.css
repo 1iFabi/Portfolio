@@ -367,7 +367,7 @@ button, a { font: inherit; color: inherit; }
 .info-pane { row-gap: 0.25rem; }
 .info-row { display: contents; }
 .info-pane dt { color: var(--grey-text); font-weight: 700; text-align: right; padding: 0.05rem 0; }
-.info-pane dd { max-width: min(22rem, 52vw); margin: 0; padding: 0.05rem 0 0.05rem 1.4rem; border-left: 1px solid rgb(255 255 255 / 0.25); color: #f2f2f2; font-weight: 600; }
+.info-pane dd { max-width: min(22rem, 52vw); margin: 0; padding: 0.05rem 0 0.05rem 1.4rem; color: #f2f2f2; font-weight: 600; }
 .info-pane a { padding: 0.05rem 0.4rem; margin-left: -0.4rem; }
 .skills-items {
   min-width: 11rem; padding-left: 1.4rem; border-left: 1px solid rgb(255 255 255 / 0.25);
