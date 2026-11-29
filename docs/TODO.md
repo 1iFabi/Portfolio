@@ -26,8 +26,13 @@ Anotado el 2026-11-29, después de revisar la página completa en computador y c
 - Detalle de partida: el texto ocupa una columna angosta y el panel de detalles se lee con esfuerzo.
 - Agrandar también la lista de partidas y "Memory Card 1 / Projects".
 
-## 6. Detalles chicos
-- "Resumen profesional" en Memory Cards casi no se ve (gris sobre gris).
+## 6. Mover el resumen profesional a System Configuration
+- Sacarlo de Memory Cards (Browser), donde está hoy como panel plegable (`ProfileSummary` en `src/screens/Browser.tsx`).
+- Ponerlo en System Configuration: como opción propia o dentro de About.
+- Ajustar el enlace "Professional summary ▸" del About, que hoy lleva a Browser (acción `summary` en `src/state.ts`).
+
+## 7. Detalles chicos
+- "Resumen profesional" en Memory Cards casi no se ve (gris sobre gris); se resuelve con el punto 6.
 - "Secretos 0/3" en el menú es diminuto.
 - En la intro, el nombre sobre los cubos se lee con dificultad.
 - El enlace "Professional summary ▸" del About solo funciona con clic, no con teclado.
