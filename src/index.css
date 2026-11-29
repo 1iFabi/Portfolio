@@ -272,17 +272,15 @@ button, a { font: inherit; color: inherit; }
   border: 0; background: transparent; cursor: pointer; padding: 0 0.2rem;
   color: #d8d8e8; font-size: 1.5rem; text-shadow: 1px 1px 0 #222;
 }
-.sys-option-value { font-size: clamp(1.3rem, 2.8vw, 2.2rem); }
+.sys-option-value { font-size: clamp(0.95rem, 1.8vw, 1.35rem); }
 .sys-option-value { display: grid; justify-items: center; gap: 0.2rem; }
 .sys-option-value .small { font-size: clamp(0.95rem, 1.8vw, 1.35rem); max-width: 34rem; line-height: 1.4; }
 .sys-links { flex-wrap: wrap; justify-content: center; font-size: clamp(1rem, 2vw, 1.5rem); }
 .sys-links a { color: #e4e4e4; }
-.sys-links a[aria-current='true'] { color: #8fd3f5; }
 .sys-option-value a { color: inherit; text-decoration: none; }
 .sys-option-value a:hover { text-decoration: underline; }
 .sys-choices { display: inline-flex; gap: 1.2rem; }
-.sys-choices button { border: 0; background: transparent; cursor: pointer; padding: 0; color: #8a8aa0; -webkit-text-stroke: inherit; }
-.sys-choices button[aria-current='true'] { color: #8fd3f5; }
+.sys-choices button { border: 0; background: transparent; cursor: pointer; padding: 0.05rem 0.6rem; color: #8a8aa0; -webkit-text-stroke: inherit; }
 
 /* ---------- screen change: the new screen fades in from black (slower into the menu) ---------- */
 .veil {
@@ -342,6 +340,7 @@ button, a { font: inherit; color: inherit; }
 .profile-summary-role { color: var(--cyan); font-size: 0.8rem; }
 @media (max-width: 700px) { .profile-summary { bottom: 14%; } .profile-summary-name, .profile-summary-role { display: block; } }
 
+
 /* System Configuration › Skills: categories left (like the main menu), the chosen one's skills right */
 .skills-pane {
   display: grid; grid-template-columns: auto auto; align-items: start; justify-content: center;
@@ -354,9 +353,20 @@ button, a { font: inherit; color: inherit; }
   font: inherit; font-weight: 700; color: var(--grey-text); transition: color 0.3s;
   white-space: nowrap; text-align: left;
 }
-.skills-node[aria-current='true'] { color: var(--cyan); }
-.skills-arrow { font-size: 0.75em; visibility: hidden; }
-.skills-node[aria-current='true'] .skills-arrow { visibility: visible; }
+.skills-node { padding: 0.05rem 0.55rem; border-radius: 4px; }
+/* the chosen item, everywhere in System Configuration: a soft blue selection bar */
+.skills-node[aria-current='true'],
+.sys-choices button[aria-current='true'],
+.info-pane a[aria-current='true'] {
+  color: #fff; background: linear-gradient(90deg, rgb(70 130 255 / 0.55), rgb(70 130 255 / 0.2));
+  box-shadow: 0 0 10px rgb(80 150 255 / 0.45); border-radius: 4px;
+}
+/* About / Contact: the same two columns as Skills */
+.info-pane { row-gap: 0.25rem; }
+.info-row { display: contents; }
+.info-pane dt { color: var(--grey-text); font-weight: 700; text-align: right; padding: 0.05rem 0; }
+.info-pane dd { max-width: min(22rem, 52vw); margin: 0; padding: 0.05rem 0 0.05rem 1.4rem; border-left: 1px solid rgb(255 255 255 / 0.25); color: #f2f2f2; font-weight: 600; }
+.info-pane a { padding: 0.05rem 0.4rem; margin-left: -0.4rem; }
 .skills-items {
   min-width: 11rem; padding-left: 1.4rem; border-left: 1px solid rgb(255 255 255 / 0.25);
   color: #f2f2f2; font-weight: 600; animation: fade-in 0.35s ease-out;

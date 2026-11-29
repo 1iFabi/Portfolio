@@ -120,3 +120,14 @@ test('Skills: categorías en columna a la izquierda y las tecnologías de la ele
   expect(screen.getByText('FastAPI')).toBeInTheDocument()
   expect(screen.getByText('REST & WebSockets')).toBeInTheDocument()
 })
+
+test('About y Contact usan el mismo formato que Skills: etiqueta a la izquierda y dato a la derecha', () => {
+  setup('about')
+  expect(screen.getByText('University')).toBeInTheDocument()
+  expect(screen.getByText('Location')).toBeInTheDocument()
+  expect(screen.getByText('Machalí, Chile')).toBeInTheDocument()
+  cleanup()
+  setup('contact')
+  expect(screen.getByText('Email')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'GitHub: 1iFabi' })).toHaveAttribute('href', 'https://github.com/1iFabi')
+})

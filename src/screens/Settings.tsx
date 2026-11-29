@@ -3,7 +3,7 @@ import { isMuted, setMuted } from '../audio/bootSound'
 import { content } from '../content'
 import { useLang } from '../i18n'
 import { SETTINGS_ROWS, type Action, type SettingsRow } from '../state'
-import { SkillsTree } from './SkillsTree'
+import { InfoPane, SkillsTree } from './SkillsTree'
 import { KeyHints } from './ui'
 
 type Dispatch = (a: Action) => void
@@ -33,10 +33,10 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
   const clock = useClock(lang === 'en' ? 'en-US' : 'es-CL')
 
   const links = [
-    { text: profile.email, href: `mailto:${profile.email}` },
-    { text: 'GitHub', href: profile.github },
-    { text: 'LinkedIn', href: profile.linkedin },
-    { text: t(ui.cv), href: profile.cvUrl, download: true },
+    { label: t(ui.email), text: profile.email, href: `mailto:${profile.email}` },
+    { label: 'GitHub', text: '1iFabi', href: profile.github },
+    { label: 'LinkedIn', text: 'fabian-ayala-c', href: profile.linkedin },
+    { label: t(ui.cv), text: t(ui.download), href: profile.cvUrl, download: true },
   ]
 
   const rows: Record<SettingsRow, Row> = {
@@ -58,35 +58,35 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
     about: {
       label: t(ui.about),
       value: (
-        <>
-          <span>{profile.name}</span>
-          <span className="small">{t(profile.role)}</span>
-          <span className="small">{profile.university}</span>
-        </>
+        <InfoPane
+          rows={[
+            [t(ui.name), profile.name],
+            [t(ui.role), t(profile.role)],
+            [t(ui.university), profile.university],
+            [t(ui.location), profile.location],
+          ]}
+        />
       ),
     },
-    skills: {
-      label: t(ui.hardware),
-      value: (
-        <SkillsTree />
-      ),
-    },
+    skills: { label: t(ui.hardware), value: <SkillsTree /> },
     contact: {
       label: t(ui.contact),
       value: (
-        <span className="sys-choices sys-links">
-          {links.map((l, i) => (
+        <InfoPane
+          rows={links.map((l, i) => [
+            l.label,
             <a
               key={l.href}
               ref={(el) => void (linkRefs.current[i] = el)}
               href={l.href}
+              aria-label={`${l.label}: ${l.text}`}
               aria-current={choosing && i === linkIndex ? 'true' : undefined}
               {...(l.download ? { download: true } : { target: '_blank', rel: 'noreferrer' })}
             >
               {l.text}
-            </a>
-          ))}
-        </span>
+            </a>,
+          ])}
+        />
       ),
     },
   }

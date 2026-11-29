@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { content } from '../content'
 import { useLang } from '../i18n'
 
@@ -17,7 +17,6 @@ export function SkillsTree() {
               aria-current={pick === i ? 'true' : undefined}
               onClick={() => setPick(i)}
             >
-              <span className="skills-arrow" aria-hidden="true">▸</span>
               {t(g.group)}
             </button>
           </li>
@@ -29,5 +28,19 @@ export function SkillsTree() {
         ))}
       </ul>
     </div>
+  )
+}
+
+/** The same two columns for plain facts: grey label on the left, white value on the right. */
+export function InfoPane({ rows }: { rows: [string, ReactNode][] }) {
+  return (
+    <dl className="skills-pane info-pane">
+      {rows.map(([label, value]) => (
+        <div key={label} className="info-row">
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
