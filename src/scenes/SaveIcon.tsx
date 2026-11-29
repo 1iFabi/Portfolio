@@ -1,7 +1,8 @@
 import { Billboard } from '@react-three/drei'
 import { useFrame, useLoader } from '@react-three/fiber'
 import { Suspense, useMemo, useRef } from 'react'
-import { CanvasTexture, ImageLoader, SRGBColorSpace, type Group } from 'three'
+import { CanvasTexture, DoubleSide, ExtrudeGeometry, ImageLoader, SRGBColorSpace, type Group } from 'three'
+import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import type { Save } from '../content'
 import { PART, tintSkin, uv } from './teeSkin'
 
@@ -36,22 +37,36 @@ function Helix() {
   )
 }
 
-function Heart() {
+/** Kine Carrasco's own logo (the runner), extruded from its SVG. */
+function Runner() {
+  const svg = useLoader(SVGLoader, '/icons/kine-runner.svg')
+  const parts = useMemo(
+    () =>
+      svg.paths.map((p) => ({
+        color: p.color.getStyle(),
+        geometry: new ExtrudeGeometry(SVGLoader.createShapes(p), { depth: 60, bevelEnabled: false }),
+      })),
+    [svg],
+  )
+  // the SVG is 1040×1320 with y pointing down: centre it, flip it and shrink it to about one unit tall
   return (
-    <group rotation={[0, 0, Math.PI / 4]} scale={0.8}>
-      <mesh>
-        <boxGeometry args={[0.7, 0.7, 0.3]} />
-        <meshStandardMaterial {...BODY} emissiveIntensity={0.7} />
-      </mesh>
-      <mesh position={[0, 0.35, 0]}>
-        <cylinderGeometry args={[0.35, 0.35, 0.3, 24]} />
-        <meshStandardMaterial {...BODY} emissiveIntensity={0.7} />
-      </mesh>
-      <mesh position={[-0.35, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.35, 0.35, 0.3, 24]} />
-        <meshStandardMaterial {...BODY} emissiveIntensity={0.7} />
-      </mesh>
+    <group scale={[0.0011, -0.0011, 0.0011]} position={[0, 0.05, 0]}>
+      <group position={[-520, -660, -30]}>
+        {parts.map((p, i) => (
+          <mesh key={i} geometry={p.geometry}>
+            <meshStandardMaterial color={p.color} emissive={p.color} emissiveIntensity={0.35} roughness={0.4} side={DoubleSide} />
+          </mesh>
+        ))}
+      </group>
     </group>
+  )
+}
+
+function KineIcon() {
+  return (
+    <Suspense fallback={null}>
+      <Runner />
+    </Suspense>
   )
 }
 
@@ -192,7 +207,7 @@ function TeeParts() {
   )
 }
 
-const SHAPES: Record<Save['icon'], () => React.JSX.Element> = { helix: Helix, heart: Heart, server: Server, chalk: Chalk, cup: Cup, tee: Tee, tangerine: Tangerine }
+const SHAPES: Record<Save['icon'], () => React.JSX.Element> = { helix: Helix, runner: KineIcon, server: Server, chalk: Chalk, cup: Cup, tee: Tee, tangerine: Tangerine }
 
 export function SaveIcon({ kind, focused, still }: { kind: Save['icon']; focused: boolean; still: boolean }) {
   const ref = useRef<Group>(null)

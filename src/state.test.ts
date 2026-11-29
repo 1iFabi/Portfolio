@@ -74,9 +74,7 @@ test('settings: cinco opciones, como los cinco cubos', () => {
   expect(SETTINGS_ROWS).toEqual(['about', 'skills', 'contact', 'language', 'sound'])
 })
 
-test('settings: Enter en Perfil no cambia el estado; en Contacto abre la elección de enlace', () => {
-  const about: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('about'), choosing: false, display: false }
-  expect(reduce(about, { type: 'select' })).toBe(about)
+test('settings: Enter en Contacto abre la elección de enlace', () => {
   const contact: Screen = { name: 'settings', focus: SETTINGS_ROWS.indexOf('contact'), choosing: false, display: false }
   expect(reduce(contact, { type: 'select' })).toEqual({ ...contact, choosing: true })
 })
@@ -108,6 +106,13 @@ test('secreto: desde el menú abre la Memory Card 3 (DDNet); Back vuelve al men�
   expect(reduce({ name: 'cards', focus: 1 }, { type: 'move', dir: 'right' })).toEqual({ name: 'cards', focus: 1 })
 })
 
-test('resumen: desde System Configuration abre las memory cards con el resumen profesional abierto', () => {
-  expect(reduce({ name: 'settings', focus: 0, choosing: false, display: false }, { type: 'summary' })).toEqual({ name: 'cards', focus: 0, summary: true })
+test('About y Skills se abren con Enter como Language: About muestra el resumen, Skills cambia de categoría', () => {
+  const about = { name: 'settings', focus: 0, choosing: false, display: false } as const
+  expect(reduce(about, { type: 'select' })).toEqual({ ...about, choosing: true })
+  expect(reduce({ ...about, focus: 1 }, { type: 'select' })).toEqual({ ...about, focus: 1, choosing: true })
+})
+
+test('segunda visita: Start salta la intro y va directo al menú', () => {
+  expect(reduce({ name: 'start' }, { type: 'start', skipIntro: true })).toEqual({ name: 'menu', focus: 0 })
+  expect(reduce({ name: 'start' }, { type: 'start', unlucky: true, skipIntro: true })).toEqual({ name: 'rsod' })
 })

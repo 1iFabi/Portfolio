@@ -4,6 +4,7 @@ import { soundCue } from './audio/cues'
 import { markFound } from './easter/found'
 import { konamiHit } from './easter/konami'
 import { rollRsodNow } from './easter/rsod'
+import { storage } from './storage'
 import { content } from './content'
 import { LanguageProvider } from './i18n'
 import { BootIntro } from './screens/BootIntro'
@@ -40,6 +41,11 @@ function Console() {
     if (cue.back) playBackSound()
     if (cue.loop === 'on') void startMenuLoop(cue.delay)
     else stopMenuLoop()
+  }, [screen.name])
+
+  // Once the menu has been reached, later visits skip the intro.
+  useEffect(() => {
+    if (screen.name === 'menu') storage.set('booted', '1')
   }, [screen.name])
 
   useEffect(() => {
@@ -81,7 +87,7 @@ function Console() {
       void playRsodSound()
     }
     else playBootSound()
-    dispatch({ type: 'start', unlucky })
+    dispatch({ type: 'start', unlucky, skipIntro: storage.get('booted') === '1' })
   }
   const restart = () => {
     stopRsodSound()
@@ -106,7 +112,7 @@ function Console() {
         )}
         {screen.name === 'menu' && <MainMenu focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'version' && <VersionScreen dispatch={dispatch} />}
-        {screen.name === 'cards' && <Cards focus={screen.focus} summary={screen.summary} dispatch={dispatch} />}
+        {screen.name === 'cards' && <Cards focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'browser' && <Browser card={screen.card} focus={screen.focus} dispatch={dispatch} />}
         {screen.name === 'save' && (
           <SaveDetail

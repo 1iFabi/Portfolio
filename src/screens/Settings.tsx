@@ -28,6 +28,7 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
   const { t, lang, setLang } = useLang()
   const [muted, setMutedState] = useState(isMuted)
   const [linkIndex, setLinkIndex] = useState(0)
+  const [skill, setSkill] = useState(0)
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const { profile, ui } = content
   const clock = useClock(lang === 'en' ? 'en-US' : 'es-CL')
@@ -63,13 +64,14 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
           <span className="about-tagline">{t(profile.tagline)}</span>
           <span className="about-line">{profile.university}</span>
           <span className="about-line">{profile.location}</span>
-          <button type="button" className="about-more" onClick={() => dispatch({ type: 'summary' })}>
-            {t(ui.summary)} ▸
+          <button type="button" className="about-more" aria-expanded={choosing} onClick={() => dispatch({ type: 'select' })}>
+            {t(ui.summary)} {choosing ? '▾' : '▸'}
           </button>
+          {choosing && <p className="about-summary">{t(profile.summary)}</p>}
         </div>
       ),
     },
-    skills: { label: t(ui.hardware), value: <SkillsTree /> },
+    skills: { label: t(ui.hardware), value: <SkillsTree pick={skill} setPick={setSkill} /> },
     contact: {
       label: t(ui.contact),
       value: (
@@ -100,7 +102,10 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
       if ((e.key === 'd' || e.key === 'D') && !e.repeat) dispatch({ type: 'display' })
       if (!choosing) return
       const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
-      if (key === 'contact') {
+      if (key === 'skills') {
+        const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+        if (d) setSkill((i) => Math.max(0, Math.min(content.hardware.length - 1, i + d)))
+      } else if (key === 'contact') {
         if (dir) setLinkIndex((i) => Math.max(0, Math.min(links.length - 1, i + dir)))
         else if (e.key === 'Enter' && !e.repeat) linkRefs.current[linkIndex]?.click()
       } else if (dir && row.choices) row.choices.pick(dir < 0 ? 0 : 1)

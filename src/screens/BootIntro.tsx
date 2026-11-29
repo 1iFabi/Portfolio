@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { content } from '../content'
 import { useLang } from '../i18n'
+import { LOGO } from './StartScreen'
 
 export function BootIntro({ onDone, durationMs }: { onDone: () => void; durationMs: number }) {
   const { t } = useLang()
@@ -27,6 +28,7 @@ export function BootIntro({ onDone, durationMs }: { onDone: () => void; duration
   return (
     <>
       <div className="boot-title" style={{ '--boot-ms': `${durationMs}ms` } as React.CSSProperties}>
+        <img className="boot-logo" src={LOGO} alt="" />
         <p className="boot-name">{content.profile.name}</p>
         <p className="boot-tagline">{t(content.profile.tagline)}</p>
       </div>

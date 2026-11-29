@@ -10,6 +10,6 @@ const LOOP_SCREENS: Name[] = ['menu', 'version']
 export function soundCue(prev: Name | null, next: Name): Cue {
   if (!LOOP_SCREENS.includes(next)) return { back: false, loop: 'off', delay: 0 }
   if (prev === 'cards') return { back: true, loop: 'on', delay: 3 }
-  if (prev === 'boot') return { back: false, loop: 'on', delay: 1.5 }
+  if (prev === 'boot' || prev === 'start') return { back: false, loop: 'on', delay: 1.5 }
   return { back: false, loop: 'on', delay: 0 }
 }

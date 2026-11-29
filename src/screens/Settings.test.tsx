@@ -133,8 +133,21 @@ test('About es una tarjeta centrada sin etiquetas; Contact usa las dos columnas 
   expect(screen.getByRole('link', { name: 'GitHub: 1iFabi' })).toHaveAttribute('href', 'https://github.com/1iFabi')
 })
 
-test('About lleva al resumen profesional', () => {
+test('About: el resumen profesional se despliega dentro de About (clic o Enter)', () => {
   const { dispatch } = setup('about')
+  expect(screen.queryByText(/Full stack developer interested in software/)).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: /Professional summary/ }))
-  expect(dispatch).toHaveBeenCalledWith({ type: 'summary' })
+  expect(dispatch).toHaveBeenCalledWith({ type: 'select' })
+  cleanup()
+  setup('about', true)
+  expect(screen.getByText(/Full stack developer interested in software/)).toBeInTheDocument()
+})
+
+test('Skills: con Enter se eligen las categorías con las flechas ↑ ↓', () => {
+  setup('skills', true)
+  fireEvent.keyDown(window, { key: 'ArrowDown' })
+  expect(screen.getByRole('button', { name: 'Frontend' })).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByText('React')).toBeInTheDocument()
+  fireEvent.keyDown(window, { key: 'ArrowUp' })
+  expect(screen.getByText('Python')).toBeInTheDocument()
 })

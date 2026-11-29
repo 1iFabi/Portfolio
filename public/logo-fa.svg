@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" role="img" aria-label="FA">
+  <defs>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a59bff"/><stop offset="1" stop-color="#5a4fd0"/></linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff0ff"/><stop offset="1" stop-color="#3fb4e8"/></linearGradient>
+  </defs>
+  <g transform="translate(40 20) skewX(-14)">
+    <!-- depth: the same letters, darker, pushed down-right -->
+    <g fill="#14123a" transform="translate(10 12)">
+      <path d="M40 0h130v40H85v40h70v38H85v82H40z"/>
+      <path d="M248 0h50l78 200h-50l-16-44h-74l-16 44h-50zM273 56l-24 66h48z"/>
+    </g>
+    <path fill="url(#f)" d="M40 0h130v40H85v40h70v38H85v82H40z"/>
+    <path fill="url(#a)" d="M248 0h50l78 200h-50l-16-44h-74l-16 44h-50zM273 56l-24 66h48z"/>
+    <!-- a thin shine on top of each letter -->
+    <path fill="#fff" opacity=".45" d="M40 0h130v8H40zM248 0h50l3 8h-56z"/>
+  </g>
+</svg>

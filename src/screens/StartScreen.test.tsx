@@ -36,3 +36,9 @@ test('otras teclas no inician', () => {
   fireEvent.keyDown(window, { key: 'a' })
   expect(onStart).not.toHaveBeenCalled()
 })
+
+test('la pantalla de inicio muestra el logo y el nombre sobre Press START', () => {
+  setup()
+  expect(screen.getByRole('img', { name: 'Logo' })).toHaveAttribute('src', '/logo-fa.svg')
+  expect(screen.getByText('Fabián Ayala Castillo')).toBeInTheDocument()
+})

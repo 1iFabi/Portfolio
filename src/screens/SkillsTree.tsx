@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { content } from '../content'
 import { useLang } from '../i18n'
 
-/** System Configuration › Skills: categories down the left like the main menu; click one to see's skills on the right. */
-export function SkillsTree() {
+/** System Configuration › Skills: categories down the left like the main menu; the picked one's skills on the right. */
+export function SkillsTree({ pick, setPick }: { pick: number; setPick: (i: number) => void }) {
   const { t } = useLang()
-  const [pick, setPick] = useState(0)
   return (
     <div className="skills-pane">
       <ul className="skills-groups">

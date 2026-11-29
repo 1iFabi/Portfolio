@@ -35,7 +35,7 @@ function Slots({ kind, focus, labels, dispatch }: {
   )
 }
 
-export function Cards({ focus, summary = false, dispatch }: { focus: 0 | 1; summary?: boolean; dispatch: Dispatch }) {
+export function Cards({ focus, dispatch }: { focus: 0 | 1; dispatch: Dispatch }) {
   const { t } = useLang()
   const current = VISIBLE_CARDS[focus]
   return (
@@ -53,29 +53,8 @@ export function Cards({ focus, summary = false, dispatch }: { focus: 0 | 1; summ
         labels={VISIBLE_CARDS.map((c) => `${c.slot} · ${t(c.name)}`)}
         dispatch={dispatch}
       />
-      <ProfileSummary open={summary} />
       <KeyHints items={['enter', 'back']} dispatch={dispatch} />
     </section>
-  )
-}
-
-/** Who I am, from the CV: folded to its title until opened. */
-function ProfileSummary({ open: startOpen }: { open: boolean }) {
-  const { t } = useLang()
-  const [open, setOpen] = useState(startOpen)
-  return (
-    <aside className="profile-summary">
-      <button type="button" className="secrets-count" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        {t(content.ui.summary)} {open ? '▾' : '▸'}
-      </button>
-      {open && (
-        <div className="profile-summary-body">
-          <p className="profile-summary-name">{content.profile.name}</p>
-          <p className="profile-summary-role">{t(content.profile.tagline)}</p>
-          <p className="profile-summary-text">{t(content.profile.summary)}</p>
-        </div>
-      )}
-    </aside>
   )
 }
 

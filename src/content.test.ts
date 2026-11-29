@@ -35,3 +35,7 @@ test('contacto público: correo, GitHub, LinkedIn y CV', () => {
   expect(content.profile.cvUrl).toBe('/cv.pdf')
   expect(content.profile.email).toMatch(/@/)
 })
+
+test('Kine Carrasco usa su propio logo (la persona corriendo) como ícono', () => {
+  expect(content.cards[0].saves.find((s) => s.id === 'kine')?.icon).toBe('runner')
+})

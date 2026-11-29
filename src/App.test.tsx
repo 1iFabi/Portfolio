@@ -103,3 +103,11 @@ test('el código Konami queda anotado como secreto encontrado', () => {
   for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight']) key(k)
   expect(JSON.parse(localStorage.getItem('eggs') ?? '[]')).toEqual(['konami'])
 })
+
+test('segunda visita: la intro se salta y Start lleva directo al menú', () => {
+  localStorage.setItem('booted', '1')
+  vi.spyOn(Math, 'random').mockReturnValue(0.5)
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: /Press START/i }))
+  expect(document.querySelector('main')?.dataset.screen).toBe('menu')
+})

@@ -1,9 +1,9 @@
 import { content, SECRET_CARD, VISIBLE_CARDS } from './content'
 
-/** The five options of System Configuration (one glass cube each), shown one at a time. Language, sound and contact open a left/right choice. */
+/** The five options of System Configuration (one glass cube each), shown one at a time. Enter opens each one: About shows the professional summary, Skills lets the arrows pick a category, the rest a left/right choice. */
 export const SETTINGS_ROWS = ['about', 'skills', 'contact', 'language', 'sound'] as const
 export type SettingsRow = (typeof SETTINGS_ROWS)[number]
-const CHOICE_ROWS: readonly SettingsRow[] = ['language', 'sound', 'contact']
+const CHOICE_ROWS: readonly SettingsRow[] = ['about', 'skills', 'contact', 'language', 'sound']
 
 export type Screen =
   | { name: 'start' }
@@ -11,7 +11,7 @@ export type Screen =
   | { name: 'boot' }
   | { name: 'menu'; focus: 0 | 1 }
   | { name: 'version' }
-  | { name: 'cards'; focus: 0 | 1; summary?: boolean } // summary: arrived from About, open the professional summary
+  | { name: 'cards'; focus: 0 | 1 }
   | { name: 'browser'; card: number; focus: number }
   | { name: 'save'; card: number; saveId: string; details: boolean }
   | { name: 'settings'; focus: number; choosing: boolean; display: boolean }
@@ -19,7 +19,7 @@ export type Screen =
 export type Dir = 'up' | 'down' | 'left' | 'right'
 
 export type Action =
-  | { type: 'start'; unlucky?: boolean }
+  | { type: 'start'; unlucky?: boolean; skipIntro?: boolean } // skipIntro: a returning visitor goes straight to the menu
   | { type: 'bootDone' }
   | { type: 'move'; dir: Dir }
   | { type: 'focus'; index: number }
@@ -27,7 +27,6 @@ export type Action =
   | { type: 'back' }
   | { type: 'options' }
   | { type: 'display' }
-  | { type: 'summary' } // About › professional summary
   | { type: 'secret' } // the arrow code on the main menu
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max))
@@ -51,7 +50,7 @@ export function reduce(s: Screen, a: Action): Screen {
   switch (s.name) {
     case 'start':
       if (a.type !== 'start') return s
-      return a.unlucky ? { name: 'rsod' } : { name: 'boot' }
+      return a.unlucky ? { name: 'rsod' } : a.skipIntro ? { name: 'menu', focus: 0 } : { name: 'boot' }
 
     case 'rsod':
       // any key "restarts the console", and this time it boots fine
@@ -104,7 +103,6 @@ export function reduce(s: Screen, a: Action): Screen {
       // Display: only the animation is on screen; Display, Back or Enter bring the text back
       if (s.display) return a.type === 'display' || a.type === 'back' || a.type === 'select' ? { ...s, display: false } : s
       if (a.type === 'display') return { ...s, display: true, choosing: false }
-      if (a.type === 'summary') return { name: 'cards', focus: 0, summary: true }
       if (s.choosing) return a.type === 'select' || a.type === 'back' ? { ...s, choosing: false } : s
       const f = nextFocus(s.focus, SETTINGS_ROWS.length, a)
       if (f !== null) return withFocus(s, f)

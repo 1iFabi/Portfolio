@@ -10,7 +10,7 @@ export type Save = {
   trophy?: Localized
   tech: string[]
   links?: { label: Localized; url: string }[]
-  icon: 'helix' | 'heart' | 'server' | 'chalk' | 'cup' | 'tee' | 'tangerine'
+  icon: 'helix' | 'runner' | 'server' | 'chalk' | 'cup' | 'tee' | 'tangerine'
   /** Three CSS colours for the save's background gradient. */
 }
 
@@ -64,7 +64,7 @@ const cards: Card[] = [
           L('Interactive 3D hero made with Spline.', 'Hero 3D interactivo hecho con Spline.'),
         ],
         tech: ['React', 'Vite', 'Tailwind CSS', 'Spline'],
-        icon: 'heart',
+        icon: 'runner',
       },
       {
         id: 'mandarine',
