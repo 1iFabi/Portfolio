@@ -1,4 +1,4 @@
-import { isMuted, playBootSound, playRsodSound, setMuted, stopRsodSound } from './bootSound'
+import { VOLUME, isMuted, playBootSound, playRsodSound, setMuted, stopRsodSound } from './bootSound'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -41,4 +41,8 @@ test('pantalla roja: silenciado no crea AudioContext, y detenerla sin haber sona
   expect(ctor).not.toHaveBeenCalled()
   expect(() => stopRsodSound()).not.toThrow()
   setMuted(false)
+})
+
+test('el sonido de inicio va bajo, a la par con la música del menú (sonaba ~10 dB más fuerte)', () => {
+  expect(VOLUME.boot).toBeLessThanOrEqual(0.4)
 })

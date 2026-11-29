@@ -49,6 +49,9 @@ function load(name: Sound): Promise<AudioBuffer | null> {
   return p
 }
 
+/** Playback gain per sound. boot.mp3 is ~10 dB louder than the menu loop, so it plays at 0.35 (about -9 dB). */
+export const VOLUME = { boot: 0.35 } as const
+
 async function play(name: Sound, volume = 1): Promise<void> {
   if (isMuted()) return
   const c = audio()
@@ -68,7 +71,7 @@ export function playBootSound(): void {
   const c = audio()
   if (!c) return
   void c.resume()
-  void play('boot')
+  void play('boot', VOLUME.boot)
   void load('back')
   void load('menu')
 }
