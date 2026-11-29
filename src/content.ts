@@ -268,6 +268,8 @@ export const content = {
     owner: L('Owner', 'Usuario'),
     role: L('Role', 'Rol'),
     nextOption: L('Next option', 'Opción siguiente'),
+    profileTab: L('Profile', 'Perfil'),
+    summaryTab: L('Summary', 'Resumen'),
     display: L('Display', 'Pantalla'),
     secrets: L('Secrets', 'Secretos'),
     summary: L('Professional summary', 'Resumen profesional'),

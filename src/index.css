@@ -270,8 +270,6 @@ button, a { font: inherit; color: inherit; }
   position: absolute; left: 46%; right: 4%; top: 40%; z-index: 1;
   display: grid; justify-items: center; gap: 0.5rem; text-align: center;
 }
-/* with the professional summary open, the option moves up so the text clears Enter / Back */
-.sys-option:has(.about-summary) { top: 20%; }
 .sys-option .ps-title { font-size: clamp(1.4rem, 3vw, 2.4rem); }
 /* label centred; the up/down arrows sit at the panel's right edge, like the console */
 .sys-option-label { position: relative; justify-self: stretch; display: flex; justify-content: center; align-items: center; }
@@ -336,20 +334,12 @@ button, a { font: inherit; color: inherit; }
 .secrets-list li.got .secrets-box { color: var(--cyan); }
 .secrets-list small { display: block; font-size: 0.78rem; opacity: 0.75; }
 
-/* About › professional summary, unfolded under the card */
-.about-summary {
-  margin: 0.6rem 0 0; max-width: min(40rem, 80vw); max-height: 36vh; overflow: auto;
-  background: rgb(0 0 0 / 0.4); border: 1px solid rgb(255 255 255 / 0.12); border-radius: 10px;
-  padding: 0.7rem 1.1rem; text-align: left; font-size: 0.72em; font-weight: 500; line-height: 1.5; color: #e8e8e8;
-}
-
-
 /* System Configuration › Skills: categories left (like the main menu), the chosen one's skills right */
 .skills-pane {
   display: grid; grid-template-columns: auto auto; align-items: start; justify-content: center;
   column-gap: 1.4rem; font-size: clamp(0.85rem, 1.6vw, 1.2rem); text-align: left;
 }
-.skills-groups, .skills-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
+.skills-groups, .skills-items, .skills-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
 .skills-node {
   display: flex; align-items: baseline; gap: 0.4rem;
   border: 0; background: transparent; padding: 0; cursor: pointer;
@@ -361,10 +351,11 @@ button, a { font: inherit; color: inherit; }
 .skills-node[aria-current='true'],
 .sys-choices button[aria-current='true'],
 .info-pane a[aria-current='true'] { color: var(--cyan); }
-/* About: a centred card, no labels */
-.about-card { display: grid; justify-items: center; gap: 0.15rem; text-align: center; }
-.about-name { font-weight: 700; font-size: 1.35em; color: #f6f7fb; }
-.about-tagline { font-size: 0.7em; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--cyan); margin-bottom: 0.55rem; }
+/* About › Profile and Summary, in the right column */
+.about-card { display: grid; gap: 0.15rem; }
+.about-name { font-weight: 700; font-size: 1.15em; color: #f6f7fb; }
+.about-tagline { font-size: 0.62em; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--cyan); margin-bottom: 0.45rem; }
+.about-summary { margin: 0; width: min(26rem, 40vw); font-size: 0.8em; font-weight: 500; line-height: 1.5; color: #e8e8e8; }
 .about-line { font-weight: 600; color: var(--grey-text); }
 /* About / Contact: the same two columns as Skills */
 .info-pane { row-gap: 0.25rem; }
@@ -376,9 +367,5 @@ button, a { font: inherit; color: inherit; }
   min-width: 11rem; padding-left: 1.4rem; border-left: 1px solid rgb(255 255 255 / 0.25);
   color: #f2f2f2; font-weight: 600; animation: fade-in 0.35s ease-out;
 }
-@media (max-width: 700px) { .skills-pane { font-size: 0.8rem; column-gap: 0.8rem; } .skills-items { min-width: 0; padding-left: 0.8rem; } }
-.about-more {
-  margin-top: 0.7rem; border: 0; background: transparent; padding: 0; cursor: pointer;
-  font: inherit; font-weight: 700; color: var(--cyan); letter-spacing: 0.04em;
-}
-.about-more:hover { text-decoration: underline; }
+@media (max-width: 700px) { .skills-pane { font-size: 0.8rem; column-gap: 0.8rem; } .skills-items { min-width: 0; padding-left: 0.8rem; } .about-summary { width: 58vw; font-size: 0.78rem; } }
+

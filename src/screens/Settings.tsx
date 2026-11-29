@@ -3,7 +3,7 @@ import { isMuted, setMuted } from '../audio/bootSound'
 import { content } from '../content'
 import { useLang } from '../i18n'
 import { SETTINGS_ROWS, type Action, type SettingsRow } from '../state'
-import { InfoPane, SkillsTree } from './SkillsTree'
+import { InfoPane, ListPane, SkillsTree } from './SkillsTree'
 import { KeyHints } from './ui'
 
 type Dispatch = (a: Action) => void
@@ -29,6 +29,7 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
   const [muted, setMutedState] = useState(isMuted)
   const [linkIndex, setLinkIndex] = useState(0)
   const [skill, setSkill] = useState(0)
+  const [aboutTab, setAboutTab] = useState(0)
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const { profile, ui } = content
   const clock = useClock(lang === 'en' ? 'en-US' : 'es-CL')
@@ -59,16 +60,18 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
     about: {
       label: t(ui.about),
       value: (
-        <div className="about-card">
-          <span className="about-name">{profile.name}</span>
-          <span className="about-tagline">{t(profile.tagline)}</span>
-          <span className="about-line">{profile.university}</span>
-          <span className="about-line">{profile.location}</span>
-          <button type="button" className="about-more" aria-expanded={choosing} onClick={() => dispatch({ type: 'select' })}>
-            {t(ui.summary)} {choosing ? '▾' : '▸'}
-          </button>
-          {choosing && <p className="about-summary">{t(profile.summary)}</p>}
-        </div>
+        <ListPane names={[t(ui.profileTab), t(ui.summaryTab)]} pick={aboutTab} setPick={setAboutTab}>
+          {aboutTab === 0 ? (
+            <div className="about-card">
+              <span className="about-name">{profile.name}</span>
+              <span className="about-tagline">{t(profile.tagline)}</span>
+              <span className="about-line">{profile.university}</span>
+              <span className="about-line">{profile.location}</span>
+            </div>
+          ) : (
+            <p className="about-summary">{t(profile.summary)}</p>
+          )}
+        </ListPane>
       ),
     },
     skills: { label: t(ui.hardware), value: <SkillsTree pick={skill} setPick={setSkill} /> },
@@ -102,9 +105,11 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
       if ((e.key === 'd' || e.key === 'D') && !e.repeat) dispatch({ type: 'display' })
       if (!choosing) return
       const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
+      const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
       if (key === 'skills') {
-        const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
         if (d) setSkill((i) => Math.max(0, Math.min(content.hardware.length - 1, i + d)))
+      } else if (key === 'about') {
+        if (d) setAboutTab((i) => Math.max(0, Math.min(1, i + d)))
       } else if (key === 'contact') {
         if (dir) setLinkIndex((i) => Math.max(0, Math.min(links.length - 1, i + dir)))
         else if (e.key === 'Enter' && !e.repeat) linkRefs.current[linkIndex]?.click()
@@ -153,8 +158,8 @@ export function Settings({ focus, choosing, display, dispatch }: { focus: number
             {row.label}
           </button>
           <span className="sys-arrows">
-            <button type="button" aria-label={t(ui.prevOption)} onClick={() => dispatch({ type: 'move', dir: 'up' })}>▲</button>
-            <button type="button" aria-label={t(ui.nextOption)} onClick={() => dispatch({ type: 'move', dir: 'down' })}>▼</button>
+            <button type="button" aria-label={t(ui.prevOption)} onClick={() => dispatch({ type: 'focus', index: focus - 1 })}>▲</button>
+            <button type="button" aria-label={t(ui.nextOption)} onClick={() => dispatch({ type: 'focus', index: focus + 1 })}>▼</button>
           </span>
         </div>
         <div className="ps-text sys-option-value">{value}</div>

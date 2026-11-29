@@ -27,7 +27,7 @@ test('una opción a la vez: título amarillo, Language con su valor, fecha y hor
 test('flechas ▲▼ mueven entre opciones', () => {
   const { dispatch } = setup()
   fireEvent.click(screen.getByRole('button', { name: /next option/i }))
-  expect(dispatch).toHaveBeenCalledWith({ type: 'move', dir: 'down' })
+  expect(dispatch).toHaveBeenCalledWith({ type: 'focus', index: SETTINGS_ROWS.indexOf('language') + 1 })
 })
 
 test('eligiendo idioma: muestra ambas opciones y → cambia todo a español', () => {
@@ -121,26 +121,30 @@ test('Skills: categorías en columna a la izquierda y las tecnologías de la ele
   expect(screen.getByText('REST & WebSockets')).toBeInTheDocument()
 })
 
-test('About es una tarjeta centrada sin etiquetas; Contact usa las dos columnas de Skills', () => {
+test('About usa el formato de Skills: Profile y Summary a la izquierda, el contenido a la derecha', () => {
   setup('about')
-  expect(screen.getByText('Full Stack Developer')).toHaveClass('about-tagline')
-  expect(screen.queryByText(/Computer Engineering student/)).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Profile' })).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByText('Full Stack Developer')).toBeInTheDocument()
   expect(screen.getByText('Machalí, Chile')).toBeInTheDocument()
-  expect(screen.queryByText('University')).not.toBeInTheDocument()
+  expect(screen.queryByText(/Full stack developer interested in software/)).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Summary' }))
+  expect(screen.getByText(/Full stack developer interested in software/)).toBeInTheDocument()
+  expect(screen.queryByText('Machalí, Chile')).not.toBeInTheDocument()
   cleanup()
   setup('contact')
-  expect(screen.getByText('Email')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'GitHub: 1iFabi' })).toHaveAttribute('href', 'https://github.com/1iFabi')
 })
 
-test('About: el resumen profesional se despliega dentro de About (clic o Enter)', () => {
-  const { dispatch } = setup('about')
-  expect(screen.queryByText(/Full stack developer interested in software/)).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: /Professional summary/ }))
-  expect(dispatch).toHaveBeenCalledWith({ type: 'select' })
-  cleanup()
+test('About: con Enter, las flechas ↑ ↓ eligen entre Profile y Summary', () => {
   setup('about', true)
+  fireEvent.keyDown(window, { key: 'ArrowDown' })
   expect(screen.getByText(/Full stack developer interested in software/)).toBeInTheDocument()
+})
+
+test('las flechas ▲ ▼ de la sección cambian de sección aunque se esté eligiendo', () => {
+  const { dispatch } = setup('about', true)
+  fireEvent.click(screen.getByRole('button', { name: /next option|siguiente/i }))
+  expect(dispatch).toHaveBeenCalledWith({ type: 'focus', index: 1 })
 })
 
 test('Skills: con Enter se eligen las categorías con las flechas ↑ ↓', () => {

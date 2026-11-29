@@ -103,6 +103,8 @@ export function reduce(s: Screen, a: Action): Screen {
       // Display: only the animation is on screen; Display, Back or Enter bring the text back
       if (s.display) return a.type === 'display' || a.type === 'back' || a.type === 'select' ? { ...s, display: false } : s
       if (a.type === 'display') return { ...s, display: true, choosing: false }
+      // going to another option (its cube, or ▲ ▼) also leaves the choice
+      if (s.choosing && a.type === 'focus') return { ...s, focus: clamp(a.index, SETTINGS_ROWS.length - 1), choosing: false }
       if (s.choosing) return a.type === 'select' || a.type === 'back' ? { ...s, choosing: false } : s
       const f = nextFocus(s.focus, SETTINGS_ROWS.length, a)
       if (f !== null) return withFocus(s, f)

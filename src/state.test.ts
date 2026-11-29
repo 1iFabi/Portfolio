@@ -116,3 +116,8 @@ test('segunda visita: Start salta la intro y va directo al menú', () => {
   expect(reduce({ name: 'start' }, { type: 'start', skipIntro: true })).toEqual({ name: 'menu', focus: 0 })
   expect(reduce({ name: 'start' }, { type: 'start', unlucky: true, skipIntro: true })).toEqual({ name: 'rsod' })
 })
+
+test('eligiendo dentro de una sección, ir a otra sección (cubo o ▲ ▼) sale de la elección', () => {
+  const s = { name: 'settings', focus: 0, choosing: true, display: false } as const
+  expect(reduce(s, { type: 'focus', index: 2 })).toEqual({ ...s, focus: 2, choosing: false })
+})
