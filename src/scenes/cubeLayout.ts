@@ -15,14 +15,13 @@ const COLUMNS: [number, number][] = [
   [-0.2, -0.25],
 ]
 
-/** Cube origin, offsets and size in world units for a viewport of width × h. On a phone: one small centred row above the text. */
+/** Cube origin, offsets and size in world units for a viewport of width × h. On a phone: one centred column above the text. */
 export function cubeLayout(width: number, h: number) {
   if (isNarrow(width / h)) {
-    const size = width * 0.11
     return {
-      origin: [0, h * 0.12, 0] as [number, number, number],
-      slots: COLUMNS.map((_, i) => [(i - 2) * width * 0.18, 0] as [number, number]),
-      size,
+      origin: [0, h * 0.16, 0] as [number, number, number],
+      slots: COLUMNS.map((_, i) => [0, (2 - i) * h * 0.088] as [number, number]),
+      size: Math.min(h * 0.05, width * 0.11),
     }
   }
   return {
