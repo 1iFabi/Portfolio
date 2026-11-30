@@ -1,11 +1,23 @@
 import { useEffect, useState } from 'react'
 import { content, VISIBLE_CARDS } from '../content'
 import { useLang } from '../i18n'
-import { slotX, SLOTS, type SlotKind } from '../layout'
+import { isNarrow, slotX, SLOTS, type SlotKind } from '../layout'
 import type { Action } from '../state'
 import { KeyHints } from './ui'
 
 type Dispatch = (a: Action) => void
+
+/** Whether the window is taller than wide, kept up to date (the 3D scene reads the same from its viewport). */
+function useNarrow() {
+  const read = () => isNarrow(window.innerWidth / window.innerHeight)
+  const [narrow, setNarrow] = useState(read)
+  useEffect(() => {
+    const update = () => setNarrow(read())
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+  return narrow
+}
 
 /** Invisible hit areas laid over the 3D icons (which the Stage places at the same fractions). */
 function Slots({ kind, focus, labels, dispatch }: {
@@ -14,10 +26,11 @@ function Slots({ kind, focus, labels, dispatch }: {
   labels: string[]
   dispatch: Dispatch
 }) {
+  const narrow = useNarrow()
   return (
     <ul className={`slots slots-${kind}`}>
       {labels.map((label, i) => (
-        <li key={i} style={{ left: `${slotX(kind, i, labels.length) * 100}%`, top: `${SLOTS[kind].top * 100}%` }}>
+        <li key={i} style={{ left: `${slotX(kind, i, labels.length, narrow) * 100}%`, top: `${SLOTS[kind].top * 100}%` }}>
           <button
             type="button"
             className="slot"

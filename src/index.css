@@ -298,6 +298,12 @@ button, a { font: inherit; color: inherit; }
 @keyframes veil { to { opacity: 0; } }
 
 @media (max-width: 640px) {
+  /* menu and Version: smaller ring and text so both fit side by side */
+  .orbit { transform: scale(0.7); margin-right: -0.6rem; }
+  .menu-option { font-size: 1.4rem; }
+  .sys-panel { min-width: 0; }
+  .sys-row { gap: 1rem; font-size: 1rem; }
+  .skills-pane { font-size: 0.95rem !important; }
   .sys-option { left: 6%; right: 6%; top: 60%; }
   .save-info { left: 6%; right: 6%; width: auto; top: auto; bottom: 16%; }
   .key-hints { gap: 2rem; }
@@ -367,5 +373,5 @@ button, a { font: inherit; color: inherit; }
   min-width: 11rem; padding-left: 1.4rem; border-left: 1px solid rgb(255 255 255 / 0.25);
   color: #f2f2f2; font-weight: 600; animation: fade-in 0.35s ease-out;
 }
-@media (max-width: 700px) { .skills-pane { font-size: 0.8rem; column-gap: 0.8rem; } .skills-items { min-width: 0; padding-left: 0.8rem; } .about-summary { width: 58vw; font-size: 0.78rem; } }
+@media (max-width: 700px) { .skills-pane { font-size: 0.8rem; column-gap: 0.8rem; } .skills-items { min-width: 0; padding-left: 0.8rem; } .about-summary { width: 58vw; font-size: 0.85rem; } }
 

@@ -3,14 +3,14 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, type Group } from 'three'
 import { content, VISIBLE_CARDS } from '../content'
-import { slotX, SLOTS, type SlotKind } from '../layout'
+import { iconFit, isNarrow, slotX, SLOTS, type SlotKind } from '../layout'
 import { SaveIcon } from './SaveIcon'
 import { glowTexture } from './textures'
 
 /** Converts a screen fraction to world coordinates on the z=0 plane. */
 function useSlotPosition(kind: SlotKind, i: number, n: number): [number, number, number] {
   const viewport = useThree((s) => s.viewport)
-  return [(slotX(kind, i, n) - 0.5) * viewport.width, (0.5 - SLOTS[kind].top) * viewport.height, 0]
+  return [(slotX(kind, i, n, isNarrow(viewport.aspect)) - 0.5) * viewport.width, (0.5 - SLOTS[kind].top) * viewport.height, 0]
 }
 
 function Glow({ scale = 2.4 }: { scale?: number }) {
@@ -87,8 +87,9 @@ function MemoryCard({ focused }: { focused: boolean }) {
 
 function CardSlot({ i, n, focused }: { i: number; n: number; focused: boolean }) {
   const pos = useSlotPosition('cards', i, n)
+  const fit = iconFit(useThree((s) => s.viewport.aspect))
   return (
-    <group position={pos} scale={1.7}>
+    <group position={pos} scale={1.7 * fit}>
       <MemoryCard focused={focused} />
     </group>
   )
@@ -107,8 +108,9 @@ export function CardsScene({ focus }: { focus: number }) {
 
 function SaveSlot({ i, n, kind, focused, still }: { i: number; n: number; kind: Parameters<typeof SaveIcon>[0]['kind']; focused: boolean; still: boolean }) {
   const pos = useSlotPosition('saves', i, n)
+  const fit = iconFit(useThree((s) => s.viewport.aspect))
   return (
-    <group position={pos} scale={1.35}>
+    <group position={pos} scale={1.35 * fit}>
       <PopIn delay={0.5 + i * 0.3}>
         {focused && <Glow />}
         <SaveIcon kind={kind} focused={focused} still={still} />
@@ -124,7 +126,11 @@ export function BrowserScene({ card, focus, openId, still }: { card: number; foc
   if (openId) {
     const s = saves.find((x) => x.id === openId)
     return s ? (
-      <group position={[-viewport.width * 0.23, 0, 0]} scale={2.1}>
+      // on a phone the icon sits above the text instead of to its left
+      <group
+        position={isNarrow(viewport.aspect) ? [0, viewport.height * 0.27, 0] : [-viewport.width * 0.23, 0, 0]}
+        scale={2.1 * iconFit(viewport.aspect)}
+      >
         <SaveIcon kind={s.icon} focused={false} still={still} />
       </group>
     ) : null
