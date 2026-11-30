@@ -15,13 +15,14 @@ const COLUMNS: [number, number][] = [
   [-0.2, -0.25],
 ]
 
-/** Cube origin, offsets and size in world units for a viewport of width × h. On a phone: one centred column above the text. */
+/** Cube origin, offsets and size in world units for a viewport of width × h. On a phone: the same zigzag over the whole screen. */
 export function cubeLayout(width: number, h: number) {
   if (isNarrow(width / h)) {
+    // the same zigzag, centred and stretched over the whole screen (it may cross the text)
     return {
-      origin: [0, h * 0.16, 0] as [number, number, number],
-      slots: COLUMNS.map((_, i) => [0, (2 - i) * h * 0.088] as [number, number]),
-      size: Math.min(h * 0.05, width * 0.11),
+      origin: [0, 0, 0] as [number, number, number],
+      slots: COLUMNS.map(([x, y]) => [(x > -0.3 ? 0.2 : -0.2) * width, y * h * 1.2] as [number, number]),
+      size: Math.min(width * 0.17, h * 0.08),
     }
   }
   return {

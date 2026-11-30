@@ -7,13 +7,15 @@ test('en pantalla ancha: las dos columnas a la izquierda del burst, como en la c
   expect(l.size).toBeCloseTo(0.9)
 })
 
-test('en celular: una columna centrada, arriba del texto y sin tocarse', () => {
+test('en celular: el mismo zigzag de dos columnas, repartido por toda la pantalla y sin salirse', () => {
   const w = 4.6, h = 10
   const l = cubeLayout(w, h)
-  const ys = l.slots.map(([, y]) => l.origin[1] + y) // world y, 0 = middle of the screen, +up
-  expect(new Set(l.slots.map(([x]) => x)).size).toBe(1)
-  expect(l.origin[0]).toBeCloseTo(0)
+  const xs = l.slots.map(([x]) => l.origin[0] + x)
+  const ys = l.slots.map(([, y]) => l.origin[1] + y)
+  expect(new Set(xs.map((x) => x.toFixed(3))).size).toBe(2)
+  expect(Math.min(...xs) - l.size / 2).toBeGreaterThan(-w / 2)
+  expect(Math.max(...xs) + l.size / 2).toBeLessThan(w / 2)
+  expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(w * 0.35) // uses the width
+  expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(h * 0.55) // and the height
   expect(Math.max(...ys) + l.size / 2).toBeLessThan(h / 2 - h * 0.08) // below the date and time
-  expect(Math.min(...ys) - l.size / 2).toBeGreaterThan(h / 2 - h * 0.56) // above the text (top 60%)
-  expect(ys[0] - ys[1]).toBeGreaterThan(l.size * 1.2)
 })
