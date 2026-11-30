@@ -51,7 +51,7 @@ test('browser select abre la partida; select en la partida alterna Details; back
   const opened = reduce({ name: 'browser', card: 1, focus: 1 }, { type: 'select' }) as Extract<Screen, { name: 'save' }>
   expect(opened).toEqual({ name: 'save', card: 1, saveId: 'teaching', details: false })
   expect(reduce(opened, { type: 'select' })).toEqual({ ...opened, details: true })
-  expect(reduce({ ...opened, details: true }, { type: 'back' })).toEqual(opened)
+  expect(reduce({ ...opened, details: true }, { type: 'back' })).toEqual({ name: 'browser', card: 1, focus: 1 }) // Back goes straight back, even with Details open
   expect(reduce(opened, { type: 'back' })).toEqual({ name: 'browser', card: 1, focus: 1 })
 })
 

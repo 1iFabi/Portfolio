@@ -55,8 +55,7 @@ test('teclado: Browser → card → partida → Details → volver con el mismo 
   expect(screen.getByRole('heading', { name: 'Kine Carrasco' })).toBeInTheDocument()
   key('Enter')
   expect(screen.getByText(/Designed and built the site/)).toBeInTheDocument()
-  key('Escape')
-  key('Escape')
+  key('Escape') // one Back leaves the save, even with Details open
   expect(screen.getByRole('button', { name: /Kine Carrasco/ })).toHaveAttribute('aria-current', 'true')
 })
 

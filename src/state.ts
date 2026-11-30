@@ -92,7 +92,6 @@ export function reduce(s: Screen, a: Action): Screen {
     case 'save':
       if (a.type === 'select') return { ...s, details: !s.details }
       if (a.type !== 'back') return s
-      if (s.details) return { ...s, details: false }
       return {
         name: 'browser',
         card: s.card,
