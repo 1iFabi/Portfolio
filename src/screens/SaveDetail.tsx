@@ -23,21 +23,24 @@ export function SaveDetail({ card, save, details, dispatch }: {
           {t(content.ui.details)}
         </button>
 
-        {details && (
-          <div className="save-details">
-            <p>{t(save.summary)}</p>
-            <ul>
-              {save.bullets.map((b, i) => (
-                <li key={i}>{t(b)}</li>
+        {/* always rendered, folded when closed, so it can grow out of the Details button and fold back the same way */}
+        <div className="save-details-wrap" data-open={details ? '' : undefined} inert={!details} aria-hidden={!details}>
+          <div className="save-details-clip">
+            <div className="save-details">
+              <p>{t(save.summary)}</p>
+              <ul>
+                {save.bullets.map((b, i) => (
+                  <li key={i}>{t(b)}</li>
+                ))}
+              </ul>
+              {save.links?.map((l) => (
+                <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                  {t(l.label)}
+                </a>
               ))}
-            </ul>
-            {save.links?.map((l) => (
-              <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-                {t(l.label)}
-              </a>
-            ))}
+            </div>
           </div>
-        )}
+        </div>
       </div>
       <KeyHints items={['enter', 'back']} dispatch={dispatch} />
     </section>

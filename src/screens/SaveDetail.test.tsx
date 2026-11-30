@@ -20,18 +20,23 @@ test('muestra la card, el título en amarillo, fechas, tecnologías y trofeo', (
   expect(screen.getByText('Memory Card 1')).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'GenomIA' })).toHaveClass('ps-title')
   expect(screen.getByText('2025/08 – 2026/01')).toBeInTheDocument()
-  expect(screen.getByText(/Django/)).toBeInTheDocument()
+  expect(screen.getByText(/Django/, { selector: '.ps-sub' })).toBeInTheDocument()
   expect(screen.getByText(/ANID IDeA I\+D 2026/)).toBeInTheDocument()
 })
 
-test('Details cerrado no muestra los bullets; abierto sí', () => {
+test('Details cerrado: el panel queda plegado e inaccesible (para poder animar la apertura)', () => {
   setup(false)
-  expect(screen.queryByText(/Vite \+ React on the frontend/)).not.toBeInTheDocument()
+  const panel = screen.getByText(/Vite \+ React on the frontend/).closest('.save-details-wrap')
+  expect(panel).toHaveAttribute('inert')
+  expect(panel).toHaveAttribute('aria-hidden', 'true')
+  expect(panel).not.toHaveAttribute('data-open')
 })
 
 test('Details abierto muestra los bullets', () => {
   setup(true)
-  expect(screen.getByText(/Vite \+ React on the frontend/)).toBeInTheDocument()
+  const panel = screen.getByText(/Vite \+ React on the frontend/).closest('.save-details-wrap')
+  expect(panel).toHaveAttribute('data-open')
+  expect(panel).not.toHaveAttribute('inert')
 })
 
 test('clic en Details despacha select', () => {
