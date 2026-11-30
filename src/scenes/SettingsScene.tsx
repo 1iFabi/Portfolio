@@ -1,3 +1,4 @@
+import { BURST, CUBE_COUNT, cubeLayout } from './cubeLayout'
 import { Environment, Lightformer } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
@@ -18,7 +19,7 @@ import { curvePoint, lightS, LIGHTS } from './globePath'
 import { glowTexture } from './textures'
 
 /** Centre of the burst as a fraction of the screen. */
-export const BURST = { x: 0.42, y: 0.5 }
+export { BURST }
 const CRYSTALS = 14
 const CURVE = 192 // points on the lights' curve
 const TAIL = 0.9 // radians of bright trail behind each light
@@ -26,18 +27,6 @@ const TAU = Math.PI * 2
 const ECHOES = [0.12, 0.24, 0.36, 0.48] // s behind the live curve
 const OPEN_AT = 1.4 // s: the vertical bundle starts fanning out
 const OPEN_FOR = 2.6
-
-/**
- * Where the five option cubes sit, relative to the burst centre in units of screen height (+y up):
- * an inner column of three and an outer column of two, interleaved top to bottom like the console.
- */
-const CUBE_SLOTS: [number, number][] = [
-  [-0.2, 0.27],
-  [-0.44, 0.13],
-  [-0.2, 0],
-  [-0.44, -0.13],
-  [-0.2, -0.25],
-]
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const ease = (v: number) => 1 - (1 - v) ** 3
@@ -264,6 +253,7 @@ export function SettingsBackdrop({ still, display }: { still: boolean; display: 
 /** The five option cubes, sharp and reflective on their own layer in front of the blurred backdrop. Clicking one opens its option. */
 export function SettingsCubes({ focus, onCube, still, display }: { focus: number; onCube: (i: number) => void; still: boolean; display: boolean }) {
   const { width, height: h } = useThree((s) => s.viewport)
+  const layout = cubeLayout(width, h)
   const time = useSceneTime(still)
   const cubes = useRef<(Group | null)[]>([])
   const away = useRef(0) // 0 = in place, 1 = flown off into the distance (Display)
@@ -274,7 +264,7 @@ export function SettingsCubes({ focus, onCube, still, display }: { focus: number
     cubes.current.forEach((g, i) => {
       if (!g) return
       const k = ease(clamp01((t - 0.5 - i * 0.15) / 1.1))
-      const a = ease(clamp01(away.current * 1.4 - (CUBE_SLOTS.length - 1 - i) * 0.1))
+      const a = ease(clamp01(away.current * 1.4 - (CUBE_COUNT - 1 - i) * 0.1))
       g.position.set(g.userData.x - (1 - k) * h * 0.8 - a * h * 0.35, g.userData.y + a * h * 0.4, h * 0.1 - a * h * 2.5)
       g.scale.setScalar(k * (1 - a))
       g.visible = a < 0.99
@@ -288,10 +278,10 @@ export function SettingsCubes({ focus, onCube, still, display }: { focus: number
         <Lightformer form="rect" intensity={2} color="#b8b4ff" position={[-5, 0, 3]} scale={[2, 8, 1]} rotation={[0, Math.PI / 2, 0]} />
         <Lightformer form="rect" intensity={1.5} color="#9ad8ff" position={[5, -1, 3]} scale={[2, 6, 1]} rotation={[0, -Math.PI / 2, 0]} />
       </Environment>
-      <group position={[(BURST.x - 0.5) * width, (0.5 - BURST.y) * h, 0]}>
-        {CUBE_SLOTS.map(([cx, cy], i) => (
-          <group key={i} ref={(g) => void (cubes.current[i] = g)} userData={{ x: cx * h, y: cy * h }} position={[cx * h, cy * h, h * 0.1]} scale={0}>
-            <GlassCube size={h * 0.1} selected={i === focus} phase={i * 1.7} onClick={() => onCube(i)} />
+      <group position={layout.origin}>
+        {layout.slots.map(([x, y], i) => (
+          <group key={i} ref={(g) => void (cubes.current[i] = g)} userData={{ x, y }} position={[x, y, h * 0.1]} scale={0}>
+            <GlassCube size={layout.size} selected={i === focus} phase={i * 1.7} onClick={() => onCube(i)} />
           </group>
         ))}
       </group>
