@@ -41,9 +41,11 @@ test('saltar y luego cumplir el tiempo no llama dos veces', () => {
   expect(onDone).toHaveBeenCalledTimes(1)
 })
 
-test('la intro muestra solo el logo FA, sin nombre ni subtítulo', () => {
+test('sin WebGL, la intro muestra el avatar y "fabi / > full_stack_engineer" como imagen y texto reales', () => {
   setup()
-  expect(document.querySelector('img.boot-logo')).toHaveAttribute('src', '/logo-fa.svg')
+  expect(document.querySelector('img.mark-avatar')).toHaveAttribute('src', '/fabi-avatar.png')
+  expect(screen.getByText('fabi')).toBeInTheDocument()
+  expect(screen.getByText('full_stack_engineer')).toBeInTheDocument()
   expect(screen.queryByText('Fabián Ayala Castillo')).not.toBeInTheDocument()
   expect(screen.queryByText('Full Stack Developer')).not.toBeInTheDocument()
 })

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { content } from '../content'
 import { useLang } from '../i18n'
-import { LOGO } from './StartScreen'
+import { ParticleMark } from './ParticleMark'
 
 export function BootIntro({ onDone, durationMs }: { onDone: () => void; durationMs: number }) {
   const { t } = useLang()
@@ -28,7 +28,8 @@ export function BootIntro({ onDone, durationMs }: { onDone: () => void; duration
   return (
     <>
       <div className="boot-title" style={{ '--boot-ms': `${durationMs}ms` } as React.CSSProperties}>
-        <img className="boot-logo" src={LOGO} alt="" />
+        {/* the particles assemble as the title fades in (38% of the intro, see @keyframes boot-title) */}
+        <ParticleMark delayMs={durationMs * 0.38} />
       </div>
       <p className="boot-skip">{t(content.ui.skip)}</p>
     </>

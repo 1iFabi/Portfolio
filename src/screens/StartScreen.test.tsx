@@ -37,8 +37,9 @@ test('otras teclas no inician', () => {
   expect(onStart).not.toHaveBeenCalled()
 })
 
-test('la pantalla de inicio muestra el logo y el nombre sobre Press START', () => {
+test('la pantalla de inicio muestra el logo en gris con efecto de carga', () => {
   setup()
-  expect(screen.getByRole('img', { name: 'Logo' })).toHaveAttribute('src', '/logo-fa.svg')
-  expect(screen.getByText('Fabián Ayala Castillo')).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
+  expect(screen.getByText('fabi')).toBeInTheDocument()
+  expect(screen.queryByText('Fabián Ayala Castillo')).not.toBeInTheDocument()
 })

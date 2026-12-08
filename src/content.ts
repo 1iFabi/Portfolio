@@ -264,6 +264,8 @@ export const content = {
     rsodLine2: L('or CV format disc.', 'en formato Portafolio o CV.'),
     rsodHint: L('Press any key to restart', 'Presiona cualquier tecla para reiniciar'),
     skip: L('Press any key to skip', 'Presiona cualquier tecla para saltar'),
+    replay: L('Intro', 'Intro'),
+    loading: L('Loading', 'Cargando'),
     version: L('Version', 'Versión'),
     owner: L('Owner', 'Usuario'),
     role: L('Role', 'Rol'),

@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { content } from '../content'
 import { useLang } from '../i18n'
-
-/** The site's own FA monogram (start screen and intro). */
-export const LOGO = '/logo-fa.svg'
+import { AVATAR } from './ParticleMark'
 
 export function StartScreen({ onStart }: { onStart: () => void }) {
   const { t } = useLang()
@@ -26,8 +24,15 @@ export function StartScreen({ onStart }: { onStart: () => void }) {
 
   return (
     <button type="button" className="start-screen" onClick={start} autoFocus>
-      <img className="start-logo" src={LOGO} alt="Logo" />
-      <span className="start-name">{content.profile.name}</span>
+      {/* the logo in grey with a loading shimmer over it; the intro then shows it in full */}
+      <span className="start-skeleton" role="status" aria-label={t(content.ui.loading)}>
+        <span className="sk sk-avatar" style={{ maskImage: `url(${AVATAR})` }} />
+        <span className="sk sk-text sk-name">fabi</span>
+        <span className="sk-role-line">
+          <span className="sk sk-text sk-role sk-prompt">&gt; </span>
+          <span className="sk sk-text sk-role">full_stack_engineer</span>
+        </span>
+      </span>
       <span className="start-label">{t(content.ui.pressStart)}</span>
     </button>
   )
