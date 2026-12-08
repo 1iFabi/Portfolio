@@ -34,6 +34,11 @@ test('menú: select abre las memory cards o la configuración; options abre Vers
   expect(reduce({ name: 'version' }, { type: 'back' })).toEqual({ name: 'menu', focus: 0 })
 })
 
+test('menú: replay vuelve a mostrar la intro; en otras pantallas no hace nada', () => {
+  expect(reduce({ name: 'menu', focus: 1 }, { type: 'replay' })).toEqual({ name: 'boot' })
+  expect(reduce({ name: 'version' }, { type: 'replay' })).toEqual({ name: 'version' })
+})
+
 test('cards: left/right elige card, select entra, back vuelve al menú', () => {
   expect(reduce({ name: 'cards', focus: 0 }, { type: 'move', dir: 'right' })).toEqual({ name: 'cards', focus: 1 })
   expect(reduce({ name: 'cards', focus: 1 }, { type: 'select' })).toEqual({ name: 'browser', card: 1, focus: 0 })

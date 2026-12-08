@@ -36,9 +36,11 @@ function Console() {
   const prevScreen = useRef<string | null>(null)
   useEffect(() => {
     if (prevScreen.current === screen.name) return
+    const prev = prevScreen.current
     const cue = soundCue(prevScreen.current as Parameters<typeof soundCue>[0], screen.name)
     prevScreen.current = screen.name
     if (cue.back) playBackSound()
+    if (prev === 'menu' && screen.name === 'boot') playBootSound() // replaying the intro
     if (cue.loop === 'on') void startMenuLoop(cue.delay)
     else stopMenuLoop()
   }, [screen.name])
@@ -73,6 +75,7 @@ function Console() {
       else if (e.key === 'Enter' && !e.repeat) dispatch({ type: 'select' })
       else if (e.key === 'Escape' || e.key === 'Backspace') dispatch({ type: 'back' })
       else if (e.key === 'v' || e.key === 'V') dispatch({ type: 'options' })
+      else if (e.key === 'r' || e.key === 'R') dispatch({ type: 'replay' })
       else return
       e.preventDefault()
     }

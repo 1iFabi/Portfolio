@@ -30,7 +30,7 @@ export function MainMenu({ focus, dispatch }: { focus: 0 | 1; dispatch: (a: Acti
         </nav>
       </div>
       <Secrets />
-      <KeyHints items={['enter', 'options']} dispatch={dispatch} />
+      <KeyHints items={['enter', 'replay', 'options']} dispatch={dispatch} />
     </>
   )
 }

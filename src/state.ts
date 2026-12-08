@@ -28,6 +28,7 @@ export type Action =
   | { type: 'options' }
   | { type: 'display' }
   | { type: 'secret' } // the arrow code on the main menu
+  | { type: 'replay' } // watch the intro again from the main menu
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max))
 const step = (dir: Dir) => (dir === 'down' || dir === 'right' ? 1 : -1)
@@ -65,6 +66,7 @@ export function reduce(s: Screen, a: Action): Screen {
       if (f !== null) return withFocus(s, f as 0 | 1)
       if (a.type === 'select') return s.focus === 0 ? { name: 'cards', focus: 0 } : { name: 'settings', focus: 0, choosing: false, display: false }
       if (a.type === 'options') return { name: 'version' }
+      if (a.type === 'replay') return { name: 'boot' }
       if (a.type === 'secret') return { name: 'browser', card: SECRET_CARD, focus: 0 }
       return s
     }
