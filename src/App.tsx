@@ -61,6 +61,7 @@ function Console() {
     const recent: string[] = [] // last keys, for the secret arrow code
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return
+      if (document.body.classList.contains('driver-active')) return // the menu guide is open: its own keys drive it
       recent.push(e.key)
       if (recent.length > 12) recent.shift()
       if (konamiHit(recent)) {
@@ -76,6 +77,7 @@ function Console() {
       else if (e.key === 'Escape' || e.key === 'Backspace') dispatch({ type: 'back' })
       else if (e.key === 'v' || e.key === 'V') dispatch({ type: 'options' })
       else if (e.key === 'r' || e.key === 'R') dispatch({ type: 'replay' })
+      else if (e.key === '?' && prevScreen.current === 'menu') document.querySelector<HTMLButtonElement>('[data-tour="hints"] .key-hint:last-child')?.click()
       else return
       e.preventDefault()
     }

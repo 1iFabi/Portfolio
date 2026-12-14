@@ -54,3 +54,24 @@ test('contador de secretos: 0/3 al inicio, se abre como checklist y se actualiza
   expect(screen.getByText('Secret memory card')).toBeInTheDocument()
   expect(screen.getAllByText('???')).toHaveLength(2)
 })
+
+test('la guía del Tee se abre sola la primera vez, no la segunda, y "?" la reabre', () => {
+  vi.useFakeTimers()
+  try {
+    localStorage.removeItem('menuTour')
+    const first = setup()
+    act(() => vi.advanceTimersByTime(800))
+    expect(document.querySelector('.menu-tour')).toHaveTextContent('Hi there!')
+    act(() => (document.querySelector('.menu-tour__skip') as HTMLButtonElement).click())
+    expect(localStorage.getItem('menuTour')).toBe('1')
+    first.unmount()
+
+    setup()
+    act(() => vi.advanceTimersByTime(800))
+    expect(document.querySelector('.menu-tour')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Guide' }))
+    expect(document.querySelector('.menu-tour')).toHaveTextContent('Hi there!')
+  } finally {
+    vi.useRealTimers()
+  }
+})

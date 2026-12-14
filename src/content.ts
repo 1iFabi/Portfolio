@@ -289,5 +289,45 @@ export const content = {
       'Encontraste un latte escondido. +1 de energía para el próximo sprint.',
     ),
     unavailable: L('Not available', 'No disponible'),
+    help: L('Guide', 'Guía'),
+    tourPrev: L('Back', 'Anterior'),
+    tourNext: L('Next', 'Siguiente'),
+    tourDone: L('Got it', 'Listo'),
+    tourSkip: L('Skip', 'Omitir'),
+    tourProgress: L('{{current}} of {{total}}', '{{current}} de {{total}}'),
   },
+  /** The main-menu guide, told by Fabi's Tee (public/tee-guide.png). `target` is a data-tour mark; none = centred card. */
+  tour: [
+    {
+      title: L('Hi there!', '¡Hola!'),
+      text: L(
+        "I'll be your guide. This portfolio works like a game console menu: let me show you where everything is.",
+        'Yo te voy a guiar. Este portafolio funciona como el menú de una consola: te muestro dónde está cada cosa.',
+      ),
+    },
+    {
+      target: 'browser',
+      title: L('Browser', 'Explorador'),
+      text: L(
+        "Fabi's projects and work experience live here, saved as memory cards. Open one to see each save and its details.",
+        'Aquí están los proyectos y la experiencia de Fabi, guardados como memory cards. Entra a una para ver cada partida y sus detalles.',
+      ),
+    },
+    {
+      target: 'settings',
+      title: L('System Configuration', 'Configuración del sistema'),
+      text: L(
+        'About Fabi, skills, contact and the CV download. You can also change the language and the sound.',
+        'Acerca de Fabi, sus habilidades, contacto y la descarga del CV. También puedes cambiar el idioma y el sonido.',
+      ),
+    },
+    {
+      target: 'hints',
+      title: L('Controls', 'Controles'),
+      text: L(
+        'Use the mouse or the keyboard: Enter to open, Esc to go back, R to watch the intro again. Lost? Press ? and I will tell you again.',
+        'Usa el mouse o el teclado: Enter para entrar, Esc para volver y R para ver la intro de nuevo. ¿Te perdiste? Toca ? y te lo cuento otra vez.',
+      ),
+    },
+  ] as { target?: string; title: Localized; text: Localized }[],
 }
